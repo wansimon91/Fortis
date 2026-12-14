@@ -90,6 +90,17 @@ async def generate_report_result(
 
 @router.post("/generate")
 async def generate_report(req: ReportRequest):
+    # Validate request parameters (format -> 400, engagement -> 404) before
+    # enforcing the placeholder-report stub gate (409), matching
+    # generate_report_result ordering.
+    fmt = (req.format or "").lower()
+    if fmt not in _RENDERERS:
+        raise HTTPException(400, f"format must be one of {list(_RENDERERS)}")
+    if not store.get_engagement(req.engagement_id):
+        raise HTTPException(
+            404,
+            f"Engagement '{req.engagement_id}' not found. Create or select one first.",
+        )
     # Router-level gate keeps this endpoint's own seam (and its 409 contract);
     # the builder call then runs with the gate satisfied.
     _enforce_stub_gate(req.allow_stub)

@@ -39,19 +39,25 @@ def add_user_document_chunks(
 
 
 def query_user_documents(engagement_id: str, query: str, top_k: int) -> List[Dict]:
+    count = _user_docs.count()
+    if count == 0 or top_k <= 0:
+        return []
     result = _user_docs.query(
         query_embeddings=[embed_query(query)],
-        n_results=top_k,
+        n_results=min(top_k, count),
         where={"engagement_id": engagement_id},
     )
     return _flatten(result)
 
 
 def query_frameworks(query: str, top_k: int, framework: Optional[str] = None) -> List[Dict]:
+    count = _frameworks.count()
+    if count == 0 or top_k <= 0:
+        return []
     where = {"framework": framework} if framework else None
     result = _frameworks.query(
         query_embeddings=[embed_query(query)],
-        n_results=top_k,
+        n_results=min(top_k, count),
         where=where,
     )
     return _flatten(result)
