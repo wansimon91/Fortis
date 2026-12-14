@@ -51,6 +51,8 @@ class LlamaServerAdapter:
     `llama-server` process (supports Vulkan GPU offload on AMD/Intel/NVIDIA
     and dynamic CPU dispatch without AVX-512 crashes)."""
 
+    supports_json_object = True
+
     def __init__(
         self,
         model_path: str,
@@ -120,13 +122,17 @@ class LlamaServerAdapter:
         temperature: float = 0.2,
         stop: Optional[List[str]] = None,
         stream: bool = False,
+        response_format: Optional[Dict[str, str]] = None,
     ):
         payload: dict = {
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
+            "repeat_penalty": 1.1,
             "stream": stream,
         }
+        if response_format:
+            payload["response_format"] = response_format
         if stop:
             # llama-server handles Qwen3.5 reasoning tags natively; passing
             # "</think>" as a stop token truncates output before the answer.

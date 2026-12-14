@@ -338,14 +338,17 @@ def _extract_json_text(raw: str) -> str:
     return text
 
 
-def _complete(llm, messages, temperature, max_tokens, stream=False):
-    return llm.create_chat_completion(
+def _complete(llm, messages, temperature, max_tokens, stream=False, json_mode=False):
+    kwargs = dict(
         messages=messages,
         max_tokens=max_tokens,
         temperature=temperature,
         stop=_STOP_TOKENS,
         stream=stream,
     )
+    if json_mode and getattr(llm, "supports_json_object", False):
+        kwargs["response_format"] = {"type": "json_object"}
+    return llm.create_chat_completion(**kwargs)
 
 
 async def chat(
@@ -363,7 +366,7 @@ async def chat(
     limit = max_tokens if max_tokens is not None else (3072 if json_mode else 2048)
 
     def run() -> str:
-        out = _complete(llm, messages, temperature, limit)
+        out = _complete(llm, messages, temperature, limit, json_mode=json_mode)
         content = out["choices"][0]["message"].get("content", "") or ""
         content = _clean(content)
         if json_mode:
