@@ -197,50 +197,86 @@ def _load_sync() -> None:
     if _STATE["model"] is not None and _STATE["path"] == path:
         return  # already loaded
     try:
-        from llama_cpp import Llama
+        from engine.llama_server_adapter import LlamaServerAdapter, find_llama_server_binary
 
         n_threads = _resolved_threads()
-        known = _STATE.get("offload_level")
-        if known is not None:
-            first = known
-        else:
-            first = settings.n_gpu_layers
-            if first == -1:
-                first = _auto_gpu_layers(path)
-        attempts = [first] + _oom_ladder(first)
-
+        t0 = time.time()
         llm = None
-        last_error: Optional[Exception] = None
-        for i, n_gpu in enumerate(attempts):
-            if i > 0:
-                logger.warning(
-                    "GPU offload failed at n_gpu_layers=%d (%s); retrying with n_gpu_layers=%d",
-                    attempts[i - 1], last_error, n_gpu,
-                )
-            logger.info(
-                "Loading GGUF: %s (n_gpu_layers=%s, n_ctx=%d, n_threads=%d, n_batch=%d)",
-                os.path.basename(path), n_gpu, settings.n_ctx, n_threads, settings.n_batch,
+        n_gpu = 0
+
+        use_server = os.getenv("FORTIS_USE_LLAMA_SERVER") == "1"
+        server_bin = find_llama_server_binary()
+
+        if use_server and server_bin:
+            n_gpu = 999
+            llm = LlamaServerAdapter(
+                model_path=path,
+                n_ctx=settings.n_ctx,
+                n_gpu_layers=99,
+                n_threads=n_threads,
+                binary_path=server_bin,
             )
-            t0 = time.time()
+        else:
             try:
-                llm = Llama(
-                    model_path=path,
-                    n_ctx=settings.n_ctx,
-                    n_gpu_layers=n_gpu,
-                    n_threads=n_threads,
-                    n_batch=settings.n_batch,
-                    verbose=False,
-                )
-                break
-            except Exception as e:
-                last_error = e
-                llm = None
-                if n_gpu <= 0 or not _is_cuda_oom_error(e):
+                from llama_cpp import Llama
+
+                known = _STATE.get("offload_level")
+                if known is not None:
+                    first = known
+                else:
+                    first = settings.n_gpu_layers
+                    if first == -1:
+                        first = _auto_gpu_layers(path)
+                attempts = [first] + _oom_ladder(first)
+
+                last_error: Optional[Exception] = None
+                for i, n_gpu in enumerate(attempts):
+                    if i > 0:
+                        logger.warning(
+                            "GPU offload failed at n_gpu_layers=%d (%s); retrying with n_gpu_layers=%d",
+                            attempts[i - 1], last_error, n_gpu,
+                        )
+                    logger.info(
+                        "Loading GGUF: %s (n_gpu_layers=%s, n_ctx=%d, n_threads=%d, n_batch=%d)",
+                        os.path.basename(path), n_gpu, settings.n_ctx, n_threads, settings.n_batch,
+                    )
+                    t0 = time.time()
+                    try:
+                        llm = Llama(
+                            model_path=path,
+                            n_ctx=settings.n_ctx,
+                            n_gpu_layers=n_gpu,
+                            n_threads=n_threads,
+                            n_batch=settings.n_batch,
+                            verbose=False,
+                        )
+                        break
+                    except Exception as e:
+                        last_error = e
+                        llm = None
+                        if n_gpu <= 0 or not _is_cuda_oom_error(e):
+                            raise
+                if llm is None:
+                    if last_error is not None:
+                        raise last_error
+                    raise RuntimeError("model load failed")
+            except OSError as e:
+                if server_bin:
+                    logger.warning(
+                        "in-process llama-cpp-python failed (%s); falling back to llama-server (%s)",
+                        e, server_bin,
+                    )
+                    t0 = time.time()
+                    n_gpu = 999
+                    llm = LlamaServerAdapter(
+                        model_path=path,
+                        n_ctx=settings.n_ctx,
+                        n_gpu_layers=99,
+                        n_threads=n_threads,
+                        binary_path=server_bin,
+                    )
+                else:
                     raise
-        if llm is None:
-            if last_error is not None:
-                raise last_error
-            raise RuntimeError("model load failed")
         # warm-up so the first real message is not the compile/load hit
         try:
             llm.create_chat_completion(
@@ -390,6 +426,12 @@ def _is_cuda_oom_error(e: Exception) -> bool:
 
 def unload() -> None:
     with _LOCK:
+        prev = _STATE.get("model")
+        if prev is not None and hasattr(prev, "close"):
+            try:
+                prev.close()
+            except Exception:
+                pass
         _STATE["model"] = None
         _STATE["path"] = None
         _STATE["error"] = None
