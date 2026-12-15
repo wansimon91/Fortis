@@ -2,6 +2,7 @@ from typing import List, Dict
 
 from .config import settings
 from . import vectorstore
+from . import threat_intel
 
 SYSTEM_PERSONA = """You are Fortis, a senior cybersecurity consultant AI. You help clients \
 with security work: reviewing documents, configurations, code, and logs; explaining \
@@ -73,6 +74,14 @@ def build_context_block(engagement_id: str, query: str) -> str:
             )
     else:
         parts.append("=== No uploaded documents matched this query ===")
+
+    try:
+        intel = threat_intel.enrich_engagement(engagement_id)
+        intel_block = threat_intel.format_enrichment_block(intel)
+        if intel_block:
+            parts.append("\n" + intel_block)
+    except Exception:
+        pass
 
     if framework_hits:
         parts.append("\n=== Relevant framework controls ===")

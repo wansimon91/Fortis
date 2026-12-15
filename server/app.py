@@ -107,6 +107,16 @@ async def report_progress():
     return progress.snapshot()
 
 
+@api.get("/threat-intel/{engagement_id}")
+async def engagement_threat_intel(engagement_id: str):
+    """Return deterministic IOC, CVE (NVD/CISA KEV), and MITRE ATT&CK
+    enrichment across all uploaded documents in an engagement."""
+    from core import store, threat_intel
+    if not store.get_engagement(engagement_id):
+        raise HTTPException(404, f"Engagement '{store.clean(engagement_id)}' not found.")
+    return threat_intel.enrich_engagement(engagement_id)
+
+
 class SelectRequest(BaseModel):
     tier: str = ""
     path: str = ""
