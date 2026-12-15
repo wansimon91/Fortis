@@ -1,0 +1,42 @@
+{
+  "incident_id": "INC-2026-0425",
+  "title": "Cloud Business Email Compromise (BEC), OAuth Consent Abuse & SharePoint Exfiltration",
+  "tenant": "acmefin.onmicrosoft.com",
+  "affected_user": "cfo@acmefin.com",
+  "events": [
+    {
+      "timestamp": "2026-12-12T02:11:09Z",
+      "source": "EntraID_SignInLogs",
+      "severity": "High",
+      "ip_address": "91.214.124.88",
+      "location": "Bucharest, RO (Impossible travel: previous login Hong Kong 18 mins prior)",
+      "protocol": "Legacy IMAP4 (Basic Auth — MFA bypassed due to missing Conditional Access block)",
+      "status": "Success"
+    },
+    {
+      "timestamp": "2026-12-12T02:14:52Z",
+      "source": "ExchangeOnline_Audit",
+      "severity": "High",
+      "operation": "New-InboxRule",
+      "details": "Rule 'ArchiveInvoices' moves emails containing 'wire', 'invoice', or 'bank' to RSS Feeds folder and forwards copies to external address billing-audit@protonmail-secure-verify.cc"
+    },
+    {
+      "timestamp": "2026-12-12T02:19:30Z",
+      "source": "EntraID_Audit",
+      "severity": "Critical",
+      "operation": "Consent to application",
+      "app_name": "DocumentSyncHelper",
+      "app_id": "d8f21b40-9e12-4c7a-8b11-3f9e2a10c441",
+      "permissions_granted": ["Mail.ReadWrite", "Files.Read.All", "offline_access"],
+      "note": "User consented to unverified third-party OAuth application (illicit consent grant)"
+    },
+    {
+      "timestamp": "2026-12-12T02:26:14Z",
+      "source": "SharePoint_Audit",
+      "severity": "Critical",
+      "operation": "FileDownloaded",
+      "ip_address": "91.214.124.88",
+      "details": "Bulk download of 312 confidential M&A and payroll files (1.4 GB total) via OAuth token belonging to DocumentSyncHelper"
+    }
+  ]
+}

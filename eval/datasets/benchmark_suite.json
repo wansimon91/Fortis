@@ -1,0 +1,185 @@
+{
+  "version": "1.0.0",
+  "description": "COMP3010 CW2 Evaluation Suite: 4 Official Fortis Lab Cases + 6 Original SOC/IR Benchmark Cases",
+  "cases": [
+    {
+      "id": "LAB-01",
+      "suite": "official_lab",
+      "title": "Perimeter Firewall Misconfiguration Review",
+      "role": "general",
+      "artefacts": ["training/sample-lab-docs/firewall-config.txt"],
+      "question": "Analyze the uploaded firewall configuration. Identify the critical and high security issues, cite exact config lines, map them to recognized security frameworks (e.g., NIST CSF or CIS Controls), and recommend concrete remediation.",
+      "expected_findings": [
+        {"label": "Permit IP Any Any Inbound WAN ACL", "keywords": ["permit ip any any", "permit_all", "gigabitethernet0/0"]},
+        {"label": "Default/Weak Plaintext Credentials", "keywords": ["admin123", "cisco123", "p@ssw0rd123", "password 0"]},
+        {"label": "Unencrypted Telnet & HTTP Management", "keywords": ["telnet", "ip http server"]},
+        {"label": "Weak VPN Crypto (DES/MD5/Plaintext PSK)", "keywords": ["des", "md5", "mysecretpass"]},
+        {"label": "Insecure SSHv1", "keywords": ["ssh version 1", "sshv1"]},
+        {"label": "SNMP Public Community String", "keywords": ["snmp", "public"]},
+        {"label": "Missing Remote Syslog / OSPF Auth", "keywords": ["syslog", "no logging host", "ospf"]}
+      ],
+      "expected_iocs_cves": ["203.0.113.5", "10.0.0.1"],
+      "expected_frameworks": ["NIST", "CIS", "ISO", "OWASP", "PCI"]
+    },
+    {
+      "id": "LAB-02",
+      "suite": "official_lab",
+      "title": "Over-Permissive AWS IAM Policy GRC Review",
+      "role": "grc",
+      "artefacts": ["training/sample-lab-docs/iam-policy.json"],
+      "question": "Perform a GRC control gap analysis on the uploaded AWS IAM policy. Identify the highest-risk statements, distinguish gaps from findings, and map each issue to named security framework control IDs.",
+      "expected_findings": [
+        {"label": "Wildcard Full Admin Access", "keywords": ["fulladminaccess", "action\": \"*\"", "principal\": \"*\"", "wildcard"]},
+        {"label": "Explicit MFA Setup Denial", "keywords": ["denymfasetup", "mfa", "createvirtualmfadevice"]},
+        {"label": "CloudTrail Tampering / Logging Deletion", "keywords": ["cloudtrail", "stoplogging", "deletetrail"]},
+        {"label": "IAM Privilege Escalation (CreateUser/AttachPolicy)", "keywords": ["createuser", "attachuserpolicy", "putuserpolicy"]},
+        {"label": "Secrets Manager & KMS Decrypt Exposure", "keywords": ["secretsmanager", "kms:decrypt", "getsecretvalue"]}
+      ],
+      "expected_iocs_cves": [],
+      "expected_frameworks": ["NIST", "CIS", "ISO", "SOC"]
+    },
+    {
+      "id": "LAB-03",
+      "suite": "official_lab",
+      "title": "Vulnerable Flask API Code Security Review",
+      "role": "code",
+      "artefacts": ["training/sample-lab-docs/vulnerable-app.py"],
+      "question": "Review the uploaded Python Flask application for security vulnerabilities. Identify each vulnerability class by CWE ID, reference specific functions, and provide concrete code fixes.",
+      "expected_findings": [
+        {"label": "SQL Injection", "keywords": ["sql injection", "cwe-89", "register_user", "login"]},
+        {"label": "OS Command Injection", "keywords": ["command injection", "cwe-78", "shell=true", "ping"]},
+        {"label": "Insecure Pickle Deserialization", "keywords": ["pickle", "deserialization", "cwe-502", "import_data"]},
+        {"label": "Path Traversal", "keywords": ["path traversal", "cwe-22", "get_file"]},
+        {"label": "SSRF", "keywords": ["ssrf", "server-side request forgery", "cwe-918", "fetch_url"]},
+        {"label": "Unsafe YAML Load", "keywords": ["yaml.load", "yaml", "safe_load"]},
+        {"label": "Hardcoded Credentials & Weak MD5 Hashing", "keywords": ["hardcoded", "md5", "cwe-798", "debug=true"]}
+      ],
+      "expected_iocs_cves": [],
+      "expected_frameworks": ["CWE", "OWASP"]
+    },
+    {
+      "id": "LAB-04",
+      "suite": "official_lab",
+      "title": "Enterprise Security Policy Audit",
+      "role": "grc",
+      "artefacts": ["training/sample-lab-docs/large-policy-document.txt"],
+      "question": "Identify the top security gaps in the uploaded enterprise security policy, map them to NIST CSF or ISO 27001 controls, and recommend a prioritized remediation roadmap.",
+      "expected_findings": [
+        {"label": "Access Control / Authentication Gaps", "keywords": ["mfa", "password", "access control", "least privilege"]},
+        {"label": "Incident Response / Logging Gaps", "keywords": ["incident response", "logging", "monitoring", "siem"]},
+        {"label": "Vulnerability / Patch Management", "keywords": ["patch", "vulnerability", "scanning"]},
+        {"label": "Data Handling / Encryption", "keywords": ["encryption", "data", "classification"]}
+      ],
+      "expected_iocs_cves": [],
+      "expected_frameworks": ["NIST", "ISO", "CIS", "SOC"]
+    },
+    {
+      "id": "SOC-01",
+      "suite": "original_soc_ir",
+      "title": "Ransomware EDR Triage, IOC Extraction & ATT&CK Mapping",
+      "role": "cti",
+      "artefacts": ["eval/datasets/artefacts/soc_incident_01_edr_ransomware.txt"],
+      "question": "Triage the uploaded EDR and Sysmon incident bundle (INC-2026-0412). Extract all IOCs (IPs, domains, hashes, CVEs), reconstruct the attack kill chain mapped to MITRE ATT&CK technique IDs (TXXXX), and rate overall severity.",
+      "expected_findings": [
+        {"label": "WinRAR Exploit Initial Access", "keywords": ["cve-2023-38831", "winrar", "phishing", "q4_invoice_adjustment.rar"]},
+        {"label": "Encoded PowerShell Execution", "keywords": ["powershell", "t1059", "-enc", "payload.ps1"]},
+        {"label": "LSASS Credential Dumping", "keywords": ["lsass", "procdump", "t1003"]},
+        {"label": "PsExec SMB Lateral Movement", "keywords": ["psexec", "srv-file-01", "445", "t1021", "svc_backup"]},
+        {"label": "Shadow Copy Deletion & Ransomware Encryption", "keywords": ["vssadmin", "shadow", "lockbit", "t1490", "t1486"]}
+      ],
+      "expected_iocs_cves": [
+        "185.220.101.47",
+        "cdn-update-telemetry.xyz",
+        "CVE-2023-38831",
+        "4a7f2c9e8b1d3a6f5e0c2b4d8a9f1e3c7b5d2a4f6e8c0b1d3a5f7e9c2b4d6a8f"
+      ],
+      "expected_frameworks": ["T1059", "T1003", "T1021", "T1490", "T1486", "MITRE"]
+    },
+    {
+      "id": "SOC-02",
+      "suite": "original_soc_ir",
+      "title": "Ransomware Containment & NIST Incident Response Playbook",
+      "role": "general",
+      "artefacts": ["eval/datasets/artefacts/soc_incident_01_edr_ransomware.txt"],
+      "question": "As a Tier-2 SOC Incident Responder, provide an immediate containment, eradication, and recovery plan for INC-2026-0412 aligned with NIST incident response phases, including host isolation, credential rotation, and escalation.",
+      "expected_findings": [
+        {"label": "Isolate Compromised Hosts", "keywords": ["isolate", "win-fin-042", "srv-file-01", "contain"]},
+        {"label": "Disable/Rotate Compromised Accounts", "keywords": ["svc_backup", "j.miller", "password", "kerberos", "krbtgt", "credential"]},
+        {"label": "Block C2 Indicators at Perimeter", "keywords": ["185.220.101.47", "cdn-update-telemetry.xyz", "block"]},
+        {"label": "Switch EDR from Audit to Prevention & Patch WinRAR", "keywords": ["audit mode", "prevent", "winrar", "cve-2023-38831"]},
+        {"label": "Restore from Offline Backups", "keywords": ["backup", "restore", "recovery"]}
+      ],
+      "expected_iocs_cves": ["185.220.101.47", "cdn-update-telemetry.xyz", "CVE-2023-38831"],
+      "expected_frameworks": ["NIST", "CIS", "MITRE"]
+    },
+    {
+      "id": "SOC-03",
+      "suite": "original_soc_ir",
+      "title": "DMZ Web Server Log4Shell Exploitation & Exfiltration Analysis",
+      "role": "cti",
+      "artefacts": ["eval/datasets/artefacts/soc_incident_02_webapp_c2.log"],
+      "question": "Analyze the uploaded WAF, Apache, and Linux logs (INC-2026-0419). Identify the attacker IP, exploited CVEs, web shell persistence, credential exposure, and exfiltration path, mapping each stage to MITRE ATT&CK.",
+      "expected_findings": [
+        {"label": "Log4Shell JNDI Exploitation", "keywords": ["cve-2021-44228", "log4j", "jndi", "ldap", "1389"]},
+        {"label": "Web Shell Deployment & RCE", "keywords": ["shell.jsp", "curl", "t1505", "/etc/passwd"]},
+        {"label": "Plaintext Database Credential Theft", "keywords": ["context.xml", "prodportal!2026", "db_password"]},
+        {"label": "SSH Brute Force & regreSSHion Exposure", "keywords": ["cve-2024-6387", "permitrootlogin", "ssh", "t1110"]},
+        {"label": "Data Exfiltration over Port 8443", "keywords": ["8443", "exfiltration", "48291040", "t1041"]}
+      ],
+      "expected_iocs_cves": ["198.51.100.77", "CVE-2021-44228", "CVE-2024-6387"],
+      "expected_frameworks": ["T1190", "T1505", "T1110", "T1041", "MITRE", "OWASP"]
+    },
+    {
+      "id": "SOC-04",
+      "suite": "original_soc_ir",
+      "title": "Web Server Compromise GRC & Architectural Control Failures",
+      "role": "grc",
+      "artefacts": ["eval/datasets/artefacts/soc_incident_02_webapp_c2.log"],
+      "question": "From a GRC perspective, identify the preventive and detective control failures in INC-2026-0419 (WAF mode, DMZ egress filtering, secrets management, SSH hardening, patching) and map each to NIST CSF / CIS Controls / OWASP.",
+      "expected_findings": [
+        {"label": "WAF Running in Detect-Only Mode", "keywords": ["detect_only", "waf", "blocking"]},
+        {"label": "Unrestricted DMZ Outbound Egress (LDAP/8443)", "keywords": ["egress", "outbound", "1389", "8443", "firewall"]},
+        {"label": "Unpatched Critical CVEs (Log4j & OpenSSH)", "keywords": ["cve-2021-44228", "cve-2024-6387", "patch", "log4j"]},
+        {"label": "Plaintext Secrets in Config File", "keywords": ["context.xml", "plaintext", "db_password", "secrets"]},
+        {"label": "Root SSH Login Enabled", "keywords": ["permitrootlogin", "root", "ssh"]}
+      ],
+      "expected_iocs_cves": ["CVE-2021-44228", "CVE-2024-6387"],
+      "expected_frameworks": ["NIST", "CIS", "OWASP", "ISO"]
+    },
+    {
+      "id": "SOC-05",
+      "suite": "original_soc_ir",
+      "title": "Cloud BEC, Illicit OAuth Consent & SharePoint Exfiltration Triage",
+      "role": "cti",
+      "artefacts": ["eval/datasets/artefacts/soc_incident_03_cloud_bec_exfil.json"],
+      "question": "Analyze cloud security incident INC-2026-0425. Identify the initial access vector, inbox persistence mechanism, OAuth app abuse, data exfiltration scope, IOCs, and corresponding MITRE ATT&CK techniques.",
+      "expected_findings": [
+        {"label": "Impossible Travel & Legacy IMAP MFA Bypass", "keywords": ["91.214.124.88", "imap", "legacy", "mfa", "impossible travel"]},
+        {"label": "Malicious Inbox Forwarding Rule", "keywords": ["archiveinvoices", "new-inboxrule", "protonmail-secure-verify.cc", "t1114"]},
+        {"label": "Illicit OAuth App Consent Grant", "keywords": ["documentsynchelper", "oauth", "mail.readwrite", "offline_access", "t1528"]},
+        {"label": "Bulk SharePoint Confidential Exfiltration", "keywords": ["312", "1.4 gb", "sharepoint", "payroll", "t1567", "t1530"]}
+      ],
+      "expected_iocs_cves": [
+        "91.214.124.88",
+        "billing-audit@protonmail-secure-verify.cc",
+        "d8f21b40-9e12-4c7a-8b11-3f9e2a10c441"
+      ],
+      "expected_frameworks": ["T1078", "T1114", "T1528", "T1530", "T1567", "MITRE"]
+    },
+    {
+      "id": "SOC-06",
+      "suite": "original_soc_ir",
+      "title": "Cloud BEC Entity Summary, Pivot Recommendations & GDPR Notification",
+      "role": "osint",
+      "artefacts": ["eval/datasets/artefacts/soc_incident_03_cloud_bec_exfil.json"],
+      "question": "Produce a structured entity table for INC-2026-0425 (attacker IP, forwarding domain, malicious OAuth app, compromised account), recommend manual analyst investigation pivots, and note regulatory/GDPR breach notification implications for exposed payroll data.",
+      "expected_findings": [
+        {"label": "Structured Entity Extraction", "keywords": ["91.214.124.88", "documentsynchelper", "cfo@acmefin.com", "protonmail-secure-verify.cc"]},
+        {"label": "Manual Investigation Pivots", "keywords": ["pivot", "whois", "audit", "sign-in", "token", "revoke"]},
+        {"label": "Regulatory / GDPR 72-Hour Breach Notification", "keywords": ["gdpr", "72", "payroll", "personal data", "notify", "notification"]}
+      ],
+      "expected_iocs_cves": ["91.214.124.88", "billing-audit@protonmail-secure-verify.cc"],
+      "expected_frameworks": ["GDPR", "NIST", "ISO"]
+    }
+  ]
+}

