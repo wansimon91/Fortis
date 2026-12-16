@@ -326,17 +326,127 @@ def detect_attack_techniques(text: str) -> List[Dict[str, str]]:
     return hits
 
 
+CONFIG_AUDIT_RULES: List[Dict[str, Any]] = [
+    {
+        "id": "CFG-FW-01",
+        "severity": "Critical",
+        "title": "Inbound Permit-All WAN ACL",
+        "control": "CIS_CONTROLS 4.4 / NIST_CSF PR.IR",
+        "pattern": re.compile(r"(permit\s+ip\s+any\s+any|ip\s+access-group\s+permit_all\s+in)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-FW-02",
+        "severity": "Critical",
+        "title": "Plaintext / Default Management Credentials",
+        "control": "CIS_CONTROLS 4.7 / CWE-798",
+        "pattern": re.compile(r"(management_password:\s*\S+|enable_secret:\s*\S+|username\s+\S+\s+password\s+0\s+\S+)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-FW-03",
+        "severity": "High",
+        "title": "Unencrypted Management Protocols (Telnet / HTTP)",
+        "control": "CIS_CONTROLS 4.6 / NIST_CSF PR.DS-02",
+        "pattern": re.compile(r"(transport\s+input\s+telnet|ip\s+http\s+server)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-FW-04",
+        "severity": "High",
+        "title": "Weak VPN / SSH Cryptography (DES, MD5, SSHv1, Plaintext PSK)",
+        "control": "NIST_CSF PR.DS-02 / CIS_CONTROLS 3.10",
+        "pattern": re.compile(r"(encryption\s+des|hash\s+md5|ip\s+ssh\s+version\s+1|crypto\s+isakmp\s+key\s+\S+)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-FW-05",
+        "severity": "High",
+        "title": "Insecure SNMPv2 Default Community String (public)",
+        "control": "CIS_CONTROLS 4.8",
+        "pattern": re.compile(r"(snmp-server\s+community\s+public|snmp_community:\s*public)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-FW-06",
+        "severity": "Medium",
+        "title": "Missing Remote Syslog & Unauthenticated OSPF Routing",
+        "control": "CIS_CONTROLS 8.2 / NIST_CSF DE.CM",
+        "pattern": re.compile(r"(no\s+logging\s+host|syslog_server:\s*0\.0\.0\.0|no\s+authentication\s+configured\s+on\s+ospf)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-IAM-01",
+        "severity": "Critical",
+        "title": "AWS IAM Wildcard Full Admin Access (Principal/Action/Resource *)",
+        "control": "NIST_CSF PR.AA-05 / CIS_CONTROLS 6.8",
+        "pattern": re.compile(r"(fulladminaccess|\"Action\"\s*:\s*\"\*\")", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-IAM-02",
+        "severity": "Critical",
+        "title": "AWS IAM Explicit MFA Setup Denial",
+        "control": "NIST_CSF PR.AA-03 / CIS_CONTROLS 6.5",
+        "pattern": re.compile(r"(denymfasetup|iam:createvirtualmfadevice)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-IAM-03",
+        "severity": "Critical",
+        "title": "AWS IAM Privilege Escalation Permissions (CreateUser / AttachPolicy)",
+        "control": "NIST_CSF PR.AA-05 / ISO_27001 A.5.15",
+        "pattern": re.compile(r"(iam:createuser|iam:attachuserpolicy|iam:putuserpolicy)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-IAM-04",
+        "severity": "Critical",
+        "title": "AWS CloudTrail Audit Log Tampering / Deletion Permissions",
+        "control": "NIST_CSF DE.CM / CIS_CONTROLS 8.5",
+        "pattern": re.compile(r"(cloudtrail:stoplogging|cloudtrail:deletetrail)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-IAM-05",
+        "severity": "High",
+        "title": "Unrestricted AWS Secrets Manager / KMS Decrypt Access",
+        "control": "NIST_CSF PR.DS-01 / ISO_27001 A.8.24",
+        "pattern": re.compile(r"(secretsmanager:getsecretvalue|kms:decrypt)", re.IGNORECASE),
+    },
+    {
+        "id": "CFG-WEB-01",
+        "severity": "High",
+        "title": "WAF Detect-Only Mode / Root SSH Login Enabled",
+        "control": "OWASP_TOP10 A05 / CIS_BENCHMARKS",
+        "pattern": re.compile(r"(action=\"detect_only\"|permitrootlogin\s+yes)", re.IGNORECASE),
+    },
+]
+
+
+def detect_config_signals(text: str) -> List[Dict[str, str]]:
+    """Detect high-confidence configuration and IAM misconfigurations."""
+    hits: List[Dict[str, str]] = []
+    seen = set()
+    for rule in CONFIG_AUDIT_RULES:
+        m = rule["pattern"].search(text)
+        if m and rule["id"] not in seen:
+            seen.add(rule["id"])
+            hits.append(
+                {
+                    "rule_id": rule["id"],
+                    "severity": rule["severity"],
+                    "title": rule["title"],
+                    "control": rule["control"],
+                    "matched_evidence": m.group(0)[:120],
+                }
+            )
+    return hits
+
+
 def analyze_text(text: str) -> Dict[str, Any]:
-    """Run full deterministic threat-intel analysis on a raw text blob."""
+    """Run full deterministic threat-intel and config-audit analysis on text."""
     iocs = extract_iocs(text)
     cve_details = enrich_cves(iocs["cves"])
     techniques = detect_attack_techniques(text)
-    has_signals = any(bool(v) for v in iocs.values()) or bool(techniques)
+    config_signals = detect_config_signals(text)
+    has_signals = any(bool(v) for v in iocs.values()) or bool(techniques) or bool(config_signals)
     return {
         "has_signals": has_signals,
         "iocs": iocs,
         "cve_enrichment": cve_details,
         "mitre_attack": techniques,
+        "config_signals": config_signals,
     }
 
 
@@ -351,6 +461,7 @@ def enrich_engagement(engagement_id: str) -> Dict[str, Any]:
             "iocs": {k: [] for k in ("cves", "ipv4", "domains", "emails", "sha256", "sha1", "md5", "app_uuids")},
             "cve_enrichment": [],
             "mitre_attack": [],
+            "config_signals": [],
         }
 
     parts: List[str] = []
@@ -402,7 +513,15 @@ def format_enrichment_block(intel: Dict[str, Any]) -> str:
                 f"  * {t['technique_id']} ({t['tactic']} — {t['name']}) | Evidence: `{t['matched_evidence']}`"
             )
 
+    config_signals = intel.get("config_signals") or []
+    if config_signals:
+        lines.append("Deterministic Configuration / IAM Security Signals Detected:")
+        for s in config_signals:
+            lines.append(
+                f"  * [{s['severity']}] {s['title']} ({s['control']}) | Evidence: `{s['matched_evidence']}`"
+            )
+
     lines.append(
-        "Instruction: Include all relevant verified IOCs, CVEs, and MITRE ATT&CK technique IDs above in your response without omitting tail-of-file findings."
+        "Instruction: Include all relevant verified IOCs, CVEs, MITRE ATT&CK technique IDs, and configuration signals above in your response without omitting tail-of-file findings."
     )
     return "\n".join(lines)

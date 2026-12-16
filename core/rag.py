@@ -3,6 +3,7 @@ from typing import List, Dict
 from .config import settings
 from . import vectorstore
 from . import threat_intel
+from .token_utils import count_tokens
 
 SYSTEM_PERSONA = """You are Fortis, a senior cybersecurity consultant AI. You help clients \
 with security work: reviewing documents, configurations, code, and logs; explaining \
@@ -48,7 +49,80 @@ ROLE_PRESETS: Dict[str, str] = {
 }
 
 
-def build_context_block(engagement_id: str, query: str) -> str:
+ROLE_FRAMEWORK_PRIORITY: Dict[str, List[str]] = {
+    "cti": ["MITRE_ATTACK"],
+    "code": ["CWE_TOP25", "OWASP_TOP10"],
+    "grc": ["NIST_CSF", "CIS_CONTROLS", "ISO_27001"],
+    "osint": ["MITRE_ATTACK", "GDPR"],
+}
+
+COMPACT_FULL_DOC_TOKEN_BUDGET = 2500
+
+
+def _merge_compact_document_chunks(engagement_id: str, user_hits: List[Dict]) -> List[Dict]:
+    """For compact engagements (<= COMPACT_FULL_DOC_TOKEN_BUDGET tokens total),
+    include all ordered chunks so tail-of-file findings (e.g. syslog/OSPF lines
+    at the bottom of a firewall config or shadow-copy deletion at the end of an
+    EDR log) are never dropped by top-k truncation."""
+    try:
+        filenames = vectorstore.list_engagement_files(engagement_id)
+        if not filenames:
+            return user_hits
+        ordered: List[Dict] = []
+        total_tokens = 0
+        for fn in filenames:
+            chunks = vectorstore.get_document_chunks(engagement_id, fn)
+            for idx, text in enumerate(chunks):
+                total_tokens += count_tokens(text)
+                if total_tokens > COMPACT_FULL_DOC_TOKEN_BUDGET:
+                    return user_hits
+                ordered.append(
+                    {
+                        "text": text,
+                        "metadata": {"engagement_id": engagement_id, "filename": fn, "chunk_index": idx},
+                        "distance": None,
+                    }
+                )
+        return ordered if len(ordered) > len(user_hits) else user_hits
+    except Exception:
+        return user_hits
+
+
+def _boost_role_frameworks(query: str, framework_hits: List[Dict], role: str) -> List[Dict]:
+    """Boost framework retrieval with role-aligned frameworks (e.g. MITRE ATT&CK
+    for CTI, CWE/OWASP for Code, NIST/CIS/ISO for GRC) while deduplicating."""
+    priority_fws = ROLE_FRAMEWORK_PRIORITY.get(role or "")
+    if not priority_fws:
+        return framework_hits
+
+    merged: List[Dict] = []
+    seen = set()
+
+    def _add(hits: List[Dict]) -> None:
+        for h in hits:
+            meta = h.get("metadata") or {}
+            key = (meta.get("framework"), meta.get("control_id"), h.get("text", "")[:80])
+            if key not in seen:
+                seen.add(key)
+                merged.append(h)
+
+    for fw in priority_fws:
+        try:
+            if settings.rag_level == "basic":
+                extra = vectorstore.query_frameworks(query, 2, framework=fw)
+            else:
+                extra = vectorstore.query_frameworks_hybrid(
+                    query, 2, settings.rerank_candidate_multiplier, framework=fw
+                )
+            _add(extra)
+        except Exception:
+            continue
+
+    _add(framework_hits)
+    return merged
+
+
+def build_context_block(engagement_id: str, query: str, role: str = None) -> str:
     if settings.rag_level == "basic":
         user_hits = vectorstore.query_user_documents(engagement_id, query, settings.top_k_user_doc)
         framework_hits = vectorstore.query_frameworks(query, settings.top_k_framework)
@@ -63,6 +137,10 @@ def build_context_block(engagement_id: str, query: str) -> str:
         )
         user_hits = rerank(query, user_hits, settings.top_k_user_doc)
         framework_hits = rerank(query, framework_hits, settings.top_k_framework)
+        user_hits = _merge_compact_document_chunks(engagement_id, user_hits)
+
+    if role:
+        framework_hits = _boost_role_frameworks(query, framework_hits, role)
 
     parts = []
     if user_hits:
@@ -108,7 +186,11 @@ def build_chat_messages(
     # Persisted history can be long; the model window stays bounded to the
     # most recent turns regardless of how much the UI sends.
     history = (history or [])[-_LLM_HISTORY_WINDOW:]
-    context = build_context_block(engagement_id, retrieval_query if retrieval_query is not None else user_message)
+    context = build_context_block(
+        engagement_id,
+        retrieval_query if retrieval_query is not None else user_message,
+        role=role,
+    )
 
     system_content = SYSTEM_PERSONA
     if role in ROLE_PRESETS:
